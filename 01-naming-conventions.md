@@ -149,7 +149,7 @@ A code has **one meaning** in the whole company. The same code may appear in sev
 
 | Domain | Codes |
 |---|---|
-| `iam` | `sso directory pki spiffe secrets passwords b2b` |
+| `iam` | `sso directory pki spiffe secrets passwords b2b authz` |
 | `gov` | `cmdb archrepo adr policy catalog demo audit` |
 | `sec` | `siem vuln ids scan` |
 | `obs` | `dashboards metrics logs traces alerts` |
