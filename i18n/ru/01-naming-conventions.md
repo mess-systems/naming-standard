@@ -153,7 +153,7 @@ www.mess.systems                      # brand
 
 | Домен | Коды |
 |---|---|
-| `iam` | `sso directory pki spiffe secrets passwords b2b` |
+| `iam` | `sso directory pki spiffe secrets passwords b2b authz` |
 | `gov` | `cmdb archrepo adr policy catalog demo audit` |
 | `sec` | `siem vuln ids scan` |
 | `obs` | `dashboards metrics logs traces alerts` |
