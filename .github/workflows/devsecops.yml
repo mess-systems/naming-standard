@@ -1,0 +1,17 @@
+name: devsecops
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  stage1:
+    uses: mess-systems/devsecops-pipeline/.github/workflows/devsecops-stage1.yml@f3876acc26f07da9a4b3023ddab1a08c6d67d239
+    with:
+      pipeline_ref: f3876acc26f07da9a4b3023ddab1a08c6d67d239
+      policy_path: .devsecops/policy.yaml
+      betterleaks_mode: git
