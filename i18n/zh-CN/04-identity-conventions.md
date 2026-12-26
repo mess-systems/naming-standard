@@ -1,6 +1,6 @@
 [English](../../04-identity-conventions.md) | [Русский](../ru/04-identity-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 身份规范：人员、智能体、服务账号、组、角色
 
@@ -138,18 +138,30 @@
 | 对象 | 形式 | 示例 |
 |---|---|---|
 | 名称服务器组（nameserver group） | 区域中的点替换为连字符，再加站点 | `svc-mess-systems-dc1` |
-| 搜索域 | 仅 `svc.mess.systems`；不设按站点的搜索域 | `svc.mess.systems` |
+| 匹配域 | 将该后缀的查询发往内部解析器 | `svc.mess.systems` |
 
 员工从 `https://work.mess.systems` 进入，按权限显示服务台、维基和邮件磁贴。连接 `vpn.mess.systems` 前必须能够登录。`sso.iam.shared.svc.mess.systems` 和 `mesh.net.shared.svc.mess.systems` 仅供内部使用。
 
-向受管设备下发 `svc.mess.systems` 作为 [NetBird 匹配域和搜索域](https://docs.netbird.io/manage/dns)。匹配域将查询交给可达的内部解析器。搜索域将 `go` 补全为 `go.svc.mess.systems`，这是 `go.collab.corp.svc.mess.systems` 的内部 DNS 别名。公开的初始连接地址不受此规则影响。不支持搜索后缀的设备使用磁贴。
+应用磁贴是首选入口。连接前测试两个公共入口。支持的客户端使用 [NetBird 匹配域](https://docs.netbird.io/manage/dns)，移动端单独验证 VPN DNS。仅允许通过 NetBird 解析和访问短链接主机。断开隧道后，公共解析器不应返回地址，缓存地址也应无法连接。内外均不得创建 `go.mess.systems`。
 
-负责组在 `catalog/go.yaml` 登记 `go/<word>` 和确切的 HTTPS 目标。单词以字母开头，长度为 1–32 个字符，只用小写英文字母、数字和位于中间的单个连字符。内网中的 `http://go/help` 和 `http://go/wiki` 立即重定向到完整 HTTPS 地址。[公共 CA](https://cabforum.org/working-groups/server/baseline-requirements/requirements/) 无法为单标签内部名称签发证书。只接受指定主机的已登记路径。HTTP 不得收集凭据、设置 Cookie、转发查询参数或使用请求方传入的目标。外部目标必须标注 `external: true`，先跳转到可信 HTTPS 提示页，展示外部主机供确认。
+#### 4.3.1 员工短链接
 
-断开隧道时测试两个公共入口，连接后验证以下跳转。
+规范地址为 `https://go.svc.mess.systems/<word>`。内部 CNAME 指向 `go.collab.corp.svc.mess.systems`。浏览器和证书使用入口名称。仅通过 HTTPS 提供服务。
 
-- `go/help` → `https://service-desk.esm.corp.svc.mess.systems/`
-- `go/wiki` → `https://wiki.collab.corp.svc.mess.systems/`
+- **选用内部 CA**，通过 ACME 自动续期，SAN 为 `go.svc.mess.systems`。在受管设备和浏览器中部署信任并测试续期，避免名称进入公共日志。
+- **备选方案**为公共 [ACME DNS-01](https://letsencrypt.org/docs/challenge-types/)，只需公开验证 TXT 记录，无需公开服务地址。DNS 权限仅限验证记录。[证书透明度日志](https://letsencrypt.org/docs/ct-logs/) 会公开名称。
+
+负责组在 `catalog/go.yaml` 登记直接 HTTPS 目标。词长 1–32 个字符，以小写英文字母开头，允许小写英文字母、数字和内部单个连字符。末尾 `+` 保留给预览。新增、修改和删除均须审核，在 Git 历史中记录作者、日期、负责组、原因及新旧目标。禁止无负责人或无变更日志的链接。
+
+- `https://go.svc.mess.systems/help` → `https://service-desk.esm.corp.svc.mess.systems/`
+- `https://go.svc.mess.systems/wiki` → `https://wiki.collab.corp.svc.mess.systems/`
+- `https://go.svc.mess.systems/help+` → 目标预览
+
+带 `+` 的页面显示确切目标、是否外部及负责组，不跳转。拒绝未知词和访问者提供的地址。外部目标必须标记 `external: true` 且完整地址须列入 `approved_external`。离开前显示目标并要求确认。禁止经其他短链接或外部缩址服务跳转。审核时及每周检查最终地址，重定向须复审，失败时通知负责人。停用确认失效或危险的链接。受限目标须先用适当权限核实。
+
+#### 4.3.2 延后试点
+
+裸地址 `go/<word>` 不属于标准。仅在试点中将 NetBird 搜索后缀 `svc.mess.systems` 与 DNS 路由分开验证。DNS 补全不会更改 TLS 主机名。在 Windows 和 macOS 测试 Chrome、Edge、Firefox，在 macOS 和 iOS 测试 Safari，在 iOS 和 Android 测试可用的移动浏览器。比较启用和禁用 [Firefox 策略](https://mozilla.github.io/policy-templates/#gotointranetsiteforsinglewordentryinaddressbar) `GoToIntranetSiteForSingleWordEntryInAddressBar` 的行为。该策略针对单个词，不能保证路径有效。分别在 VPN 连接和断开、不同安全 DNS 和仅 HTTPS 设置下测试 `go` 与 `go/help`。记录版本、搜索泄漏、解析和证书错误。出现泄漏、回退 HTTP 或信任警告时停止试点。保留磁贴和完整 HTTPS 地址。
 
 ## 5. 所有者
 

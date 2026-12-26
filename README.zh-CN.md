@@ -1,6 +1,6 @@
 [English](README.md) | [Русский](README.ru.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # mess.systems 命名标准
 
@@ -37,7 +37,7 @@
 
 - **两种 DNS 语法。** A 用于内部能力。B 将 `auth.mess.systems` 留给统一登录，将 `api.x.mess.systems` 留给展示平台。每个产品有自己的 API，例如 `api.model-access.x.mess.systems`。参见[公共名称](i18n/zh-CN/01-naming-conventions.md)。
 
-- 员工从 `work.mess.systems` 登录并通过 `vpn.mess.systems` 连接。内网可使用磁贴、`go/help` 和 `go/wiki`。员工联系 `help@mess.systems`，客户联系 `support@mess.systems`。
+- 员工从 `work.mess.systems` 登录并通过 `vpn.mess.systems` 连接。首选应用磁贴。连接 NetBird 后也可使用 `https://go.svc.mess.systems/help`。员工联系 `help@mess.systems`，客户联系 `support@mess.systems`。
 - **一个实例，一个名称。** 别名是有时限的重定向。
 - **名称不承载授权。** 标签用于路由和标识；访问权限来自组和策略（最小权限原则，[NIST SP 800-53 AC-6](https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06)）。
 - **处处使用同样的十个元数据键**（`plane, domain, capability, product, env, owner, tier, scope, data_class, exposure`）。DNS 编码其中四个；其余由目录、机密元数据、k8s 标签和虚拟化平台标签承载。

@@ -1,6 +1,6 @@
 [English](../../02-worked-example.md) | [Русский](../ru/02-worked-example.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 完整示例：迁移一个虚构组织
 
@@ -35,7 +35,7 @@ Northwind Traders 在其办公室的双节点虚拟化平台上运行约十几�
 
 Basic 月付套餐仅在核实唯一付款事件后开通。咨询时向 `support@northwind.example` 提供产品代码 `model-access`。取消续订时保留账号。
 
-新员工打开 `vpn.northwind.example`，在 `work.northwind.example` 登录。连接后，帮助磁贴和 `go/help` 均指向 `https://service-desk.esm.corp.svc.northwind.example/`。工资请求仅由财务部门处理，IT 和客户支持均不可见。
+新员工打开 `vpn.northwind.example`，在 `work.northwind.example` 登录。连接后，帮助磁贴和 `https://go.svc.northwind.example/help` 均指向 `https://service-desk.esm.corp.svc.northwind.example/`。工资请求仅由财务部门处理，IT 和客户支持均不可见。
 
 ## 3. 服务：登记与编码
 

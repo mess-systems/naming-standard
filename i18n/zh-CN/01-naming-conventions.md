@@ -1,6 +1,6 @@
 [English](../../01-naming-conventions.md) | [Русский](../ru/01-naming-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # mess.systems 命名规范（v2）
 
@@ -77,6 +77,8 @@
 - 产品轮廓在内部 DNS 中同样写出 `prd`；见 [07 环境与 DNS](07-deployment-and-tenants.md)。这种不对称是有意的：企业名称保持简短，产品名称在任何环境中都以同样方式解析。
 - 一个实例恰好对应一个规范 FQDN。别名是重定向，不是名称。
 - **标签绝不作为授权依据。** 可达性和权限来自网状网络组、IdP 组和机密管理器策略（见[身份规范](04-identity-conventions.md)）。同一实例的两个使用方使用相同的名称和不同的组。
+
+`catalog/go.yaml` 中唯一的内网精确例外为 HTTPS 入口 `go.svc.mess.systems`。服务规范名为 `go.collab.corp.svc.mess.systems`（能力 `go`，域 `collab`）。不得据此缩短其他名称。见 [04 §4.3](04-identity-conventions.md)。
 
 ### 3.2 语法 B：公共
 
