@@ -1,6 +1,6 @@
 [English](../../02-worked-example.md) | **Русский** | [简体中文](../zh-CN/02-worked-example.md)
 
-> **Перевод.** Перевод стандарта версии v2, исходный коммит `9a6282b` с редакторской правкой ссылок. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
+> **Перевод.** Перевод стандарта версии v2, исходный коммит `a0be1b9`. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
 
 # Разобранный пример: миграция вымышленной организации
 
@@ -25,7 +25,6 @@ Northwind Traders эксплуатирует около дюжины серви�
 |---|---|---|
 | Внутренние сервисы | `svc.northwind.example` | A |
 | Хосты управления | `mgmt.northwind.example` | имена хостов, а не возможности |
-| Публичная ext | `apps.northwind.example` | B, бренд в роли продукта |
 | Бренд | `www.northwind.example` | B |
 | Продукт | `app.shopfront.example` | B |
 | Общий вход | `auth.northwind.example` | B |
@@ -35,7 +34,7 @@ Northwind Traders эксплуатирует около дюжины серви�
 
 Для месячного тарифа Basic включите доступ после проверки уникального события оплаты. Вопросы направляйте на `support@northwind.example` с кодом `model-access`. Отмена продления сохраняет аккаунт.
 
-Новый сотрудник открывает `vpn.northwind.example` и входит на `work.northwind.example`. После подключения плитка помощи и `https://go.svc.northwind.example/help` ведут на `https://service-desk.esm.corp.svc.northwind.example/`. Заявку о зарплате видит бухгалтерия. ИТ и поддержка покупателей её не видят.
+Новый сотрудник подключается через `vpn.northwind.example`, затем открывает портал с плитками `intranet.collab.corp.svc.northwind.example`. Там плитка помощи и `https://go.svc.northwind.example/help` ведут на `https://service-desk.esm.corp.svc.northwind.example/`. Заявку о зарплате видит бухгалтерия. ИТ и поддержка покупателей её не видят.
 
 ## 3. Сервисы: сбор исходных данных и кодирование
 
@@ -54,7 +53,7 @@ Northwind Traders эксплуатирует около дюжины серви�
 | `chat.corp.lan` | corp / collab / chat / Mattermost | `chat.collab.corp.svc.northwind.example` | `corp-collab-mattermost` | `role-platform-engineers` |
 | `wiki.corp.lan` | corp / collab / wiki / Wiki.js | `wiki.collab.corp.svc.northwind.example` | `corp-collab-wikijs` | `role-developers` |
 | `llm.corp.lan`, `llm-ui.corp.lan` | corp / ai / gateway / agentgateway | `gateway.ai.corp.svc.northwind.example` (UI = путь `/ui`) | `corp-ai-agentgateway` | `role-agent-operators` |
-| `demo.corp.lan` (публичное) | ext / gov / demo / demo portal | `demo.apps.northwind.example` | `ext-gov-demo-portal` | `role-developers` |
+| `demo.corp.lan` (публичное) | ext / gov / demo / demo portal | `demo.gov.ext.svc.northwind.example` | `ext-gov-demo-portal` | `role-developers` |
 
 Решения, принятые по ходу:
 
@@ -110,11 +109,11 @@ Northwind Traders эксплуатирует около дюжины серви�
 *.sdlc.eng.svc.northwind.example
 ```
 
-Каждый публичный хост получает отдельный сертификат DNS-01 и ключ, включая `demo.apps.northwind.example`, `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
+Каждый публичный хост получает отдельный сертификат DNS-01 и ключ, включая `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
 
 ## 7. Имена, отклонённые в ходе миграции
 
-- `grafana-public.apps.northwind.example` — уровень доступности в имени; внутренние инструменты не публикуются в зоне ext.
+- `grafana-public.apps.northwind.example` — уровень доступности в имени; внутренние инструменты не получают публичного имени.
 - `gitea.sdlc.eng.svc.northwind.example` — продукт в самой левой метке.
 - `ci.sdlc.eng.prd.svc.northwind.example` — окружение в prod-имени DNS.
 - `shared/obs/grafana/oidc` — нет окружения, продукт в роли узла.

@@ -1,6 +1,6 @@
 [English](../../01-naming-conventions.md) | **Русский** | [简体中文](../zh-CN/01-naming-conventions.md)
 
-> **Перевод.** Перевод стандарта версии v2.7, исходный коммит `39d2e23`. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
+> **Перевод.** Перевод стандарта версии v2.7, исходный коммит `a0be1b9`. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
 
 # Соглашения об именовании mess.systems (v2)
 
@@ -91,7 +91,6 @@ Split-horizon:
 ```
 www.mess.systems                              # brand
 auth.mess.systems                             # customer sign-in
-<capability>.apps.mess.systems                # ext partner/demo portals
 x.mess.systems                                # showcase
 <platform-surface>.x.mess.systems             # www | api | docs | status
 <product>.x.mess.systems                      # product apex
@@ -99,10 +98,10 @@ x.mess.systems                                # showcase
 <surface>.<registered-domain>                 # independent product domain
 ```
 
-- Подзона `apps` предназначена для зарегистрированных внешних порталов, `x` для витрины. На X `www` открывает витрину, `api` обслуживает её каталог, `docs` и `status` служат общими разделами. Сохранить резерв `auth` из [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) и дополнительно зарезервировать `account`. Оба имени в рабочей зоне X не публикуются. Единственный issuer покупателей — `https://auth.mess.systems`.
+- `x` предназначена для витрины. У партнёрских и демо-порталов плоскости `ext` нет публичного имени; они именуются по грамматике A, например `demo.gov.ext.svc.mess.systems`. На X `www` открывает витрину, `api` обслуживает её каталог, `docs` и `status` служат общими разделами. Сохранить резерв `auth` из [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) и дополнительно зарезервировать `account`. Оба имени в рабочей зоне X не публикуются. Единственный issuer покупателей — `https://auth.mess.systems`.
 - При реализации [ADR-004](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-004-contours-and-publishing.md) используйте указанные ниже рабочие адреса и отдельный сертификат для каждого публичного хоста. Предложение о демо в [ADR-020](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-020-public-demo-on-cloudflare.md) не даёт исключения в DNS.
 - У каждого продукта свой API. Главная поверхность открывается в вершине домена продукта. Используйте единственный `public_domain` из `catalog/products.yaml` на X либо на отдельном зарегистрированном домене. На X коды продуктов не могут совпадать с именами поверхностей, кодами возможностей, кодами и алиасами окружений, `apps` и `x`.
-- Публичный DNS обслуживает только production. Код окружения в публичном имени не используется. У непроизводственных окружений нет публичного имени; они доступны только по внутренним именам под `svc.mess.systems` ([окружения и DNS](07-deployment-and-tenants.md#3-окружения-и-dns)). Не включать в имя плоскость, внутренний домен, поставщика, направление, проект или аудиторию. Запрет `b2c`, `b2b`, `b2g`, `gov` и имён поставщиков действует и для слов через дефис, и для исключений. Списки слов и разрешённых порталов ведутся в `catalog/public-dns.yaml`. Публиковать только перечисленные для продукта поверхности.
+- Публичный DNS обслуживает только production. Код окружения в публичном имени не используется. У непроизводственных окружений нет публичного имени; они доступны только по внутренним именам под `svc.mess.systems` ([окружения и DNS](07-deployment-and-tenants.md#3-окружения-и-dns)). Не включать в имя плоскость, внутренний домен, поставщика, направление, проект или аудиторию. Запрет `b2c`, `b2b`, `b2g`, `gov` и имён поставщиков действует и для слов через дефис, и для исключений. Список слов ведётся в `catalog/public-dns.yaml`. Публиковать только перечисленные для продукта поверхности.
 - В имени входа запрещены коды продуктов и сегменты. Независимые установки используют `auth` на собственном домене. См. [развёртывание и арендаторы](07-deployment-and-tenants.md).
 - В публичном DNS разрешены только следующие имена:
   - имена продуктов под `x.mess.systems`, только production, включая витрину `x.mess.systems` и её поверхности;
@@ -110,18 +109,13 @@ x.mess.systems                                # showcase
   - почтовые записи: `MX`, SPF, DKIM и DMARC потоков из `catalog/mail.yaml`, а также поддомены `mail.mess.systems` и `updates.mess.systems` с их bounce-доменами ([почта и поддержка](08-operations-objects.md#61-почта-и-поддержка));
   - сервисы доступа в сеть: `auth.mess.systems` и точные имена из `catalog/dns-exceptions.yaml`.
 
-  Зарегистрированные внешние порталы под `apps.mess.systems` — оставшаяся форма грамматики B. Любое другое имя, включая все имена под `svc.mess.systems` и `mgmt.mess.systems`, в публичный DNS не попадает.
-- Только два точных имени из `catalog/dns-exceptions.yaml` могут выходить за рамки публичных форм. Сотруднику нужны `vpn.mess.systems` и `work.mess.systems` до подключения. Указать внутреннее имя, причину, группу владельцев и дату пересмотра. Запрещено публиковать рабочие инструменты под брендом ради короткой ссылки.
+  Любое другое имя, включая все имена под `svc.mess.systems` и `mgmt.mess.systems`, в публичный DNS не попадает.
+- Только точное имя из `catalog/dns-exceptions.yaml`, `vpn.mess.systems`, может выходить за рамки публичных форм. Сотруднику нужен `vpn.mess.systems` до подключения. Портал с плитками для сотрудников доступен только внутри сети, по адресу `intranet.collab.corp.svc.mess.systems` (возможность `intranet`, домен `collab`), и открывается только после подключения к частной сети ([DNS в mesh](04-identity-conventions.md#43-dns-в-mesh)). Указать внутреннее имя, причину, группу владельцев и дату пересмотра. Запрещено публиковать рабочие инструменты под брендом ради короткой ссылки.
 
 ```yaml
 - name: vpn.mess.systems
   canonical: mesh.net.shared.svc.mess.systems
   reason: enrol a managed device before connecting
-  owner: role-platform-engineers
-  review: 2027-10-31
-- name: work.mess.systems
-  canonical: sso.iam.shared.svc.mess.systems
-  reason: authenticate staff before connecting and launch authorised applications
   owner: role-platform-engineers
   review: 2027-10-31
 ```
@@ -338,7 +332,7 @@ x.mess.systems                                # showcase
 | corp / ai / gateway / agentgateway / stg | `gateway.ai.corp.stg.svc.mess.systems` | `corp-ai-agentgateway` | `dc1-corp-ai-agentgateway-stg-01` |
 | platform / data / docstore / MongoDB / prd | `docstore.data.platform.svc.mess.systems` | `platform-data-mongodb` | `dc1-platform-data-mongodb-prd-01..03` |
 | shared / net / mesh / NetBird / prd | `mesh.net.shared.svc.mess.systems` | `shared-net-netbird` | `dc1-shared-net-netbird-prd-01` |
-| ext / demo portal | `demo.apps.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
+| ext / demo portal | `demo.gov.ext.svc.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
 | shopfront (product) / app | `app.shopfront.x.mess.systems` | `shopfront-api` | `cld-shopfront-api-prd-01` |
 
 У координатора mesh есть также публичное «красивое» имя `vpn.mess.systems`, записанное в `catalog/dns-exceptions.yaml` ([грамматика B: публичная](#32-грамматика-b-публичная)).

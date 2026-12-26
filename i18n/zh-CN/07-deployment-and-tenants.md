@@ -1,6 +1,6 @@
 # 07. 部署与租户
 
-> 译文仅供参考；规范文本为[英文版](../../07-deployment-and-tenants.md)。本文为标准 v2.7 版本的译文，源提交 `39d2e23`。
+> 译文仅供参考；规范文本为[英文版](../../07-deployment-and-tenants.md)。本文为标准 v2.7 版本的译文，源提交 `a0be1b9`。
 
 **产品轮廓**的规则：mess.systems 开发、运营和销售的云原生产品，它们如何在提供商、区域和单元（cell）之间部署，以及如何标识租户。所有示例均使用虚构公司 mess.systems 及其虚构的**产品 X**（`x`）：一个简单的记录应用，包含登录、订阅、管理控制台、带 webhook 的 API 和支付。
 
@@ -19,7 +19,7 @@ mess.systems 有两个轮廓。它们共享字符规则、“名称从不授权�
 | 逻辑身份 | `<capability>.<domain>.<plane>` | `<service>.<domain>.<product>` |
 | 最左代码的唯一性 | 能力代码在全公司唯一 | 服务在其产品内唯一 |
 | 内部 DNS，生产 | 省略环境：`git.sdlc.eng.svc.mess.systems` | 始终写出环境：`store.records.x.prd.svc.mess.systems` |
-| 公共 DNS | `www.mess.systems`、`<capability>.apps.mess.systems` | `api.<product-domain>`，仅限生产环境 |
+| 公共 DNS | `www.mess.systems` | `api.<product-domain>`，仅限生产环境 |
 | 成本维度 | `capability` | `product`、`domain`、`service` |
 | SPIFFE 信任域 | `mess.systems`，非生产 `<env>.mess.systems` | `product.mess.systems`、`nonprod.product.mess.systems`、`sandbox.product.mess.systems` |
 

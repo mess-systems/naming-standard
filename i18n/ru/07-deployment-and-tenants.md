@@ -1,6 +1,6 @@
 # 07. Развёртывание и арендаторы
 
-> Перевод носит информативный характер; нормативный текст: [английский](../../07-deployment-and-tenants.md). Перевод стандарта версии v2.7, исходный коммит `39d2e23`.
+> Перевод носит информативный характер; нормативный текст: [английский](../../07-deployment-and-tenants.md). Перевод стандарта версии v2.7, исходный коммит `a0be1b9`.
 
 Правила **продуктового контура**: облачные (cloud-native) продукты, которые mess.systems разрабатывает, эксплуатирует и продаёт, их развёртывание по провайдерам, регионам и ячейкам, и идентификация арендаторов (tenants). Все примеры используют вымышленную компанию mess.systems и её вымышленный **продукт X** (`x`): простое приложение для записей со входом, подпиской, админ-консолью, API с вебхуками и платежами.
 
@@ -19,7 +19,7 @@
 | Логическая идентичность | `<capability>.<domain>.<plane>` | `<service>.<domain>.<product>` |
 | Уникальность левого кода | Код возможности уникален во всей компании | Сервис уникален внутри своего продукта |
 | Внутренний DNS, prod | env опускается: `git.sdlc.eng.svc.mess.systems` | env пишется всегда: `store.records.x.prd.svc.mess.systems` |
-| Публичный DNS | `www.mess.systems`, `<capability>.apps.mess.systems` | `api.<product-domain>`, только production |
+| Публичный DNS | `www.mess.systems` | `api.<product-domain>`, только production |
 | Ось затрат | `capability` | `product`, `domain`, `service` |
 | Домен доверия SPIFFE | `mess.systems`, non-prod `<env>.mess.systems` | `product.mess.systems`, `nonprod.product.mess.systems`, `sandbox.product.mess.systems` |
 

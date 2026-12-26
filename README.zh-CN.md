@@ -1,6 +1,6 @@
 [English](README.md) | [Русский](README.ru.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `39d2e23`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `a0be1b9`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # mess.systems 命名标准
 
@@ -37,7 +37,7 @@
 
 - **两种 DNS 语法。** A 用于内部能力。B 将 `auth.mess.systems` 留给统一登录，将 `api.x.mess.systems` 留给展示平台。每个产品有自己的 API，例如 `api.model-access.x.mess.systems`。参见[公共名称](i18n/zh-CN/01-naming-conventions.md)。
 
-- 员工从 `work.mess.systems` 登录并通过 `vpn.mess.systems` 连接。首选应用磁贴。连接 NetBird 后也可使用 `https://go.svc.mess.systems/help`。员工联系 `help@mess.systems`，客户联系 `support@mess.systems`。
+- 员工通过 `vpn.mess.systems` 连接，然后从内部磁贴门户 `intranet.collab.corp.svc.mess.systems` 开始。连接 NetBird 后也可使用 `https://go.svc.mess.systems/help`。员工联系 `help@mess.systems`，客户联系 `support@mess.systems`。
 - **一个实例，一个名称。** 别名是有时限的重定向。
 - **名称不承载授权。** 标签用于路由和标识；访问权限来自组和策略（最小权限原则，[NIST SP 800-53 AC-6](https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06)）。
 - **处处使用同样的十个元数据键**（`plane, domain, capability, product, env, owner, tier, scope, data_class, exposure`）。DNS 编码其中四个；其余由目录、机密元数据、k8s 标签和虚拟化平台标签承载。
@@ -73,6 +73,8 @@
 - 公共 DNS 只提供生产环境：非生产环境没有公共名称，通过 `svc.mess.systems` 下的内部名称访问（[语法 B](i18n/zh-CN/01-naming-conventions.md#32-语法-b公共)、[环境与 DNS](i18n/zh-CN/07-deployment-and-tenants.md#3-环境与-dns)）。公共 DNS 允许的名称列表写在语法 B 中。
 - 水平分割 DNS：公共 DNS 对 `svc.mess.systems` 和 `mgmt.mess.systems` 及其下的所有名称返回 `NXDOMAIN`；内部这两个区域不再进一步委派；内部证书只能由内部 CA 签发（[语法 A](i18n/zh-CN/01-naming-conventions.md#31-语法-a内部)）。
 - `go.svc.mess.systems` 只使用内部 CA；公共 ACME 备选方案已删除（[员工短链接](i18n/zh-CN/04-identity-conventions.md#43-网状网络-dns)）。
+- 员工磁贴门户仅在内部可用，地址为 `intranet.collab.corp.svc.mess.systems`；`work.mess.systems` 不再公开。`vpn.mess.systems` 是 `catalog/dns-exceptions.yaml` 中唯一的公共例外（[网状网络 DNS](i18n/zh-CN/04-identity-conventions.md#43-网状网络-dns)）。
+- 演示门户没有公共名称：`demo.apps.mess.systems` 已删除，`apps.mess.systems` 门户形式已从语法 B 中移除。演示使用 `demo.gov.ext.svc.mess.systems`（[语法 B](i18n/zh-CN/01-naming-conventions.md#32-语法-b公共)）。
 - 不使用 `.internal` 的理由已根据 ICANN 的保留决定更新（[设计依据](#设计依据)）。
 - [PR #9](https://github.com/mess-systems/naming-standard/pull/9)：保留平台 X 的界面，产品 API 归属各自产品，统一客户和员工入口，员工使用私有 HTTPS 短链接。
 

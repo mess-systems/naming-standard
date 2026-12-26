@@ -1,6 +1,6 @@
 [English](../../04-identity-conventions.md) | [Русский](../ru/04-identity-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `39d2e23`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `a0be1b9`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 身份规范：人员、智能体、服务账号、组、角色
 
@@ -140,9 +140,9 @@
 | 名称服务器组（nameserver group） | 区域中的点替换为连字符，再加站点 | `svc-mess-systems-dc1` |
 | 匹配域 | 将该后缀的查询发往内部解析器 | `svc.mess.systems` |
 
-员工从 `https://work.mess.systems` 进入，按权限显示服务台、维基和邮件磁贴。连接 `vpn.mess.systems` 前必须能够登录。`sso.iam.shared.svc.mess.systems` 和 `mesh.net.shared.svc.mess.systems` 仅供内部使用。
+员工通过 `vpn.mess.systems` 连接，然后从员工磁贴门户 `https://intranet.collab.corp.svc.mess.systems` 进入，按权限显示服务台、维基和邮件磁贴。该门户仅在私有网络内可访问。`sso.iam.shared.svc.mess.systems` 和 `mesh.net.shared.svc.mess.systems` 仅供内部使用。
 
-应用磁贴是首选入口。连接前测试两个公共入口。支持的客户端使用 [NetBird 匹配域](https://docs.netbird.io/manage/dns)，移动端单独验证 VPN DNS。仅允许通过 NetBird 解析和访问短链接主机。断开隧道后，公共解析器不应返回地址，缓存地址也应无法连接。内外均不得创建 `go.mess.systems`。
+应用磁贴是首选入口。连接前测试 `vpn.mess.systems`，连接后测试磁贴门户。支持的客户端使用 [NetBird 匹配域](https://docs.netbird.io/manage/dns)，移动端单独验证 VPN DNS。仅允许通过 NetBird 解析和访问短链接主机。断开隧道后，公共解析器不应返回地址，缓存地址也应无法连接。内外均不得创建 `go.mess.systems`。
 
 #### 4.3.1 员工短链接
 
