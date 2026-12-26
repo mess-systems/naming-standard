@@ -1,6 +1,6 @@
 # 07. 部署与租户
 
-> 译文仅供参考；规范文本为[英文版](../../07-deployment-and-tenants.md)。本文为标准 v2.7 版本的译文，源提交 `e2604d8`。
+> 译文仅供参考；规范文本为[英文版](../../07-deployment-and-tenants.md)。本文为标准 v2.7 版本的译文，源提交 `39d2e23`。
 
 **产品轮廓**的规则：mess.systems 开发、运营和销售的云原生产品，它们如何在提供商、区域和单元（cell）之间部署，以及如何标识租户。所有示例均使用虚构公司 mess.systems 及其虚构的**产品 X**（`x`）：一个简单的记录应用，包含登录、订阅、管理控制台、带 webhook 的 API 和支付。
 
@@ -19,7 +19,7 @@ mess.systems 有两个轮廓。它们共享字符规则、“名称从不授权�
 | 逻辑身份 | `<capability>.<domain>.<plane>` | `<service>.<domain>.<product>` |
 | 最左代码的唯一性 | 能力代码在全公司唯一 | 服务在其产品内唯一 |
 | 内部 DNS，生产 | 省略环境：`git.sdlc.eng.svc.mess.systems` | 始终写出环境：`store.records.x.prd.svc.mess.systems` |
-| 公共 DNS | `www.mess.systems`、`<capability>.apps.mess.systems` | `api.<product-domain>`、`api.stg.<product-domain>` |
+| 公共 DNS | `www.mess.systems`、`<capability>.apps.mess.systems` | `api.<product-domain>`，仅限生产环境 |
 | 成本维度 | `capability` | `product`、`domain`、`service` |
 | SPIFFE 信任域 | `mess.systems`，非生产 `<env>.mess.systems` | `product.mess.systems`、`nonprod.product.mess.systems`、`sandbox.product.mess.systems` |
 
@@ -78,13 +78,14 @@ mess.systems 有两个轮廓。它们共享字符规则、“名称从不授权�
 - 始终写出 `prd`。企业规则“生产环境省略环境”（[01 第 3.1 节](01-naming-conventions.md)）不变，且不适用于此处。
 - 需要单独名称的组件加在服务标签上：`store-worker.records.x.prd.svc.mess.systems`。
 
-公共名称保持简洁：
+公共名称只提供生产环境，并保持简洁：
 
 ```
 api.<product-domain>                 # production
-api.stg.<product-domain>             # non-production surface
 app.<product-domain>, docs.<product-domain>, status.<product-domain>
 ```
+
+- 非生产环境（`stg`、`tst`、`dev`、`sbx`）在 `x.mess.systems` 和单独注册的产品域名上都没有公共名称。员工、CI 和测试只能通过私有网络，按上文的内部名称访问它们，例如 `login.access.x.stg.svc.mess.systems`。
 
 mess.systems 在子区域 `x.mess.systems` 中发布其产品（[语法 B](01-naming-conventions.md#32-语法-b公共)）：产品域名为 `<product>.x.mess.systems`。拥有自己注册域名的产品使用该域名代替子区域，绝不同时使用两者。
 
@@ -222,7 +223,7 @@ CI 在每个 pull request 上运行该测试。数据文件是虚构产品 X 的
 | 任何名称中含共享租户键、客户名称或品牌 | 第 5 节 |
 | 以实现（`postgresql`、`keycloak`）作为服务代码 | 第 2 节 |
 | 产品轮廓内部名称缺少环境 | 第 3 节 |
-| 公共名称中包含单元、内部域或未登记的环境 | 第 3 节 |
+| 公共名称中包含单元、内部域或任何环境 | 第 3 节 |
 | 产品代码等于 `shared`、`corp`、`eng` 或 `ext` | 第 1 节 |
 | 生产与非生产负载在同一信任域 | 第 9 节 |
 | 产品轮廓资源缺少 `residency` | 第 7 节 |
@@ -253,7 +254,7 @@ CI 在每个 pull request 上运行该测试。数据文件是虚构产品 X 的
 
 ### 12.2 环境的 DNS 别名
 
-所有位置都使用 `catalog/environments.yaml` 中的代码。`stage` 和 `test` 为保留拼写，即使在公共 DNS 中也禁止使用。
+所有位置都使用 `catalog/environments.yaml` 中的代码。`stage` 和 `test` 为保留拼写，在任何名称中都禁止使用。公共 DNS 中不出现环境代码（[环境与 DNS](#3-环境与-dns)）。
 
 ### 12.3 集群与节点池
 

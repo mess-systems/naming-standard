@@ -1,6 +1,6 @@
 [English](../../04-identity-conventions.md) | [Русский](../ru/04-identity-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `39d2e23`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 身份规范：人员、智能体、服务账号、组、角色
 
@@ -149,7 +149,7 @@
 规范地址为 `https://go.svc.mess.systems/<word>`。内部 CNAME 指向 `go.collab.corp.svc.mess.systems`。浏览器和证书使用入口名称。仅通过 HTTPS 提供服务。
 
 - **选用内部 CA**，通过 ACME 自动续期，SAN 为 `go.svc.mess.systems`。在受管设备和浏览器中部署信任并测试续期，避免名称进入公共日志。
-- **备选方案**为公共 [ACME DNS-01](https://letsencrypt.org/docs/challenge-types/)，只需公开验证 TXT 记录，无需公开服务地址。DNS 权限仅限验证记录。[证书透明度日志](https://letsencrypt.org/docs/ct-logs/) 会公开名称。
+- 绝不要通过公共 ACME 签发此证书：[证书透明度日志](https://www.rfc-editor.org/rfc/rfc9162) 会公开内部名称（[语法 A](01-naming-conventions.md#31-语法-a内部)）。
 
 负责组在 `catalog/go.yaml` 登记直接 HTTPS 目标。词长 1–32 个字符，以小写英文字母开头，允许小写英文字母、数字和内部单个连字符。末尾 `+` 保留给预览。新增、修改和删除均须审核，在 Git 历史中记录作者、日期、负责组、原因及新旧目标。禁止无负责人或无变更日志的链接。
 

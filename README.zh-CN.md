@@ -1,6 +1,6 @@
 [English](README.md) | [Русский](README.ru.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `39d2e23`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # mess.systems 命名标准
 
@@ -60,7 +60,7 @@
 |---|---|---|
 | 生产环境中六级标签（`sso.iam.shared.svc.mess.systems`）是否太深？ | 保留 | RFC 1035 规定每个标签最多 63 个字符、整个名称最多 253 个字符。按名称签发 ACME 证书后，通配符深度只对无法使用 ACME 的端点有影响。深度换来的是可推导的名称 |
 | `svc` 与 Kubernetes 的 `svc.cluster.local` 冲突？ | 保留 `svc` | 后缀不同，解析器也不同（见[语法 A](i18n/zh-CN/01-naming-conventions.md#31-语法-a内部)） |
-| 私有伪顶级域（`.lan`、`.corp`、`.internal`）？ | 否，使用已注册域名的子域 | 公共 CA 不会为其签发证书。`.local` 保留给 mDNS（[RFC 6762](https://www.rfc-editor.org/rfc/rfc6762)），永远不要使用 |
+| 私有伪顶级域（`.lan`、`.corp`、`.internal`）？ | 否，使用已注册域名的子域 | [ICANN 已将 `.internal` 保留为私人用途](https://www.icann.org/en/board-activities-and-meetings/materials/approved-resolutions-special-meeting-of-the-icann-board-29-07-2024-en#section2.a)（董事会决议 2024.07.29.06），因此原先“它未被保留”的理由不再成立。选择保持不变：已注册域名的子域具有可公开验证的所有权，不会与其他组织的名称冲突，并符合 [Microsoft 的建议](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain)以及 [RFC 8375](https://www.rfc-editor.org/rfc/rfc8375) 和 [RFC 6761](https://www.rfc-editor.org/rfc/rfc6761) 背后的理由。`.local` 保留给 mDNS（[RFC 6762](https://www.rfc-editor.org/rfc/rfc6762)），永远不要使用 |
 | 生产 DNS 省略环境，而主机/schema 中保留？ | 保留 | DNS 按区域缩写；资产清单则不缩写 |
 | 共享的 LLM 网关即使被产品使用也只保留一个名称（`gateway.ai.corp`）？ | 保留 | 一个实例，一个名称；`gateway.ai.platform` 仅作保留，不签发 |
 
@@ -69,6 +69,12 @@
 ### v2.7（当前）
 
 本版本还包含作为 v2.6 准备、但未单独发布的变更。
+
+- 公共 DNS 只提供生产环境：非生产环境没有公共名称，通过 `svc.mess.systems` 下的内部名称访问（[语法 B](i18n/zh-CN/01-naming-conventions.md#32-语法-b公共)、[环境与 DNS](i18n/zh-CN/07-deployment-and-tenants.md#3-环境与-dns)）。公共 DNS 允许的名称列表写在语法 B 中。
+- 水平分割 DNS：公共 DNS 对 `svc.mess.systems` 和 `mgmt.mess.systems` 及其下的所有名称返回 `NXDOMAIN`；内部这两个区域不再进一步委派；内部证书只能由内部 CA 签发（[语法 A](i18n/zh-CN/01-naming-conventions.md#31-语法-a内部)）。
+- `go.svc.mess.systems` 只使用内部 CA；公共 ACME 备选方案已删除（[员工短链接](i18n/zh-CN/04-identity-conventions.md#43-网状网络-dns)）。
+- 不使用 `.internal` 的理由已根据 ICANN 的保留决定更新（[设计依据](#设计依据)）。
+- [PR #9](https://github.com/mess-systems/naming-standard/pull/9)：保留平台 X 的界面，产品 API 归属各自产品，统一客户和员工入口，员工使用私有 HTTPS 短链接。
 
 - [连字符解析规则](i18n/zh-CN/01-naming-conventions.md#11-连字符解析规则)：平面和域代码是一个令牌，名称按位置解析，限定放在标签中而不是名称中。
 - 基础设施即代码仓库命名为 `<plane>-<domain>-iac` 或 `<product>-<domain>-iac`，名称中不含工具或站点，每个仓库一对平面和域（[对象形式](i18n/zh-CN/01-naming-conventions.md#5-对象形式)）。
