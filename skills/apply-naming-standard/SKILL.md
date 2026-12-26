@@ -49,14 +49,14 @@ Mark surfaces the product does not have as "none". Do not invent surfaces.
 
 Derive each name from the rule that governs its surface, and cite that rule in the table.
 
-- **Public web and API.** [Grammar B](../../01-naming-conventions.md#32-grammar-b-public). Product apex `<product>.x.mess.systems`, surfaces `<surface>[.<env>].<product>.x.mess.systems` only for surfaces listed for the product. Each product owns its API; `api.x.mess.systems` is the showcase catalog only. Major version in the path, for example `/v1`.
+- **Public web and API.** [Grammar B](../../01-naming-conventions.md#32-grammar-b-public). Product apex `<product>.x.mess.systems`, surfaces `<surface>.<product>.x.mess.systems` only for surfaces listed for the product. Public DNS serves production only: a non-production environment has no public name and is reached only by its internal name. Each product owns its API; `api.x.mess.systems` is the showcase catalog only. Major version in the path, for example `/v1`.
 - **Auth.** One customer issuer and RP ID, `auth.mess.systems`. No product code or segment in the sign-in host, no second sign-in on `x.mess.systems`. The closed pilot runs on the same `auth.mess.systems`, limited by invitations or an allow list, with no separate stand. Separate domains for testing and untrusted content are an open question, not a name to propose as decided.
 - **Account and billing.** Inside the product app, `app.<product>.x.mess.systems/account` and `/billing`. `account.x.mess.systems` is reserved and not published. Payment happens on the provider's page.
 - **Mail.** Use the streams and reply mailboxes in [`catalog/mail.yaml`](../../catalog/mail.yaml): receipts from `billing@mail.mess.systems` with replies to `billing@mess.systems`, news from `news@updates.mess.systems`.
 - **Support.** Customers use `support@mess.systems` with a queue per product. A separate product address only for a separate seller, contractual channel or sale.
 - **Internal services.** [Grammar A](../../01-naming-conventions.md#31-grammar-a-internal) and the product-contour form `<service>[-<component>].<domain>.[<cell>.]<product>.<env>.svc.mess.systems`, with `prd` written. A gateway behind a product API is internal and stays out of the public host.
 - **Staff tooling.** Staff start at `work.mess.systems` and connect through `vpn.mess.systems`. Tiles on `work.mess.systems` are the main path; short links are `https://go.svc.mess.systems/<word>`. Staff requests go to `help@mess.systems` and `service-desk.esm.corp.svc.mess.systems`. Never publish a staff tool under a short public name under the brand.
-- **Environments.** Short codes only; production is omitted in public DNS. Use only environments the product really has.
+- **Environments.** Short codes only. Public DNS serves production only; non-production environments use the internal product-contour form with the env code, for example `<service>.<domain>.<product>.stg.svc.mess.systems`. Use only environments the product really has.
 
 ## Step 4. Check the names
 

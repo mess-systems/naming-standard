@@ -145,7 +145,7 @@ The tiles are the primary route. Test both bootstrap hosts before connecting. Us
 Use `https://go.svc.mess.systems/<word>`. The private CNAME points to `go.collab.corp.svc.mess.systems`. Keep the entry name in the browser and certificate. Serve HTTPS only.
 
 - **Selected certificate** — use the internal CA with automated ACME renewal and SAN `go.svc.mess.systems`. Distribute trust to managed devices and browsers and test renewal. This keeps the name out of public logs.
-- **Alternative** — public [ACME DNS-01](https://letsencrypt.org/docs/challenge-types/) needs only a public challenge TXT record and no public service address. Restrict DNS permissions to the challenge. Public [Certificate Transparency](https://letsencrypt.org/docs/ct-logs/) logs expose the name.
+- Never issue this certificate through public ACME: [Certificate Transparency](https://www.rfc-editor.org/rfc/rfc9162) logs would publish the internal name ([grammar A](01-naming-conventions.md#31-grammar-a-internal)).
 
 The owning group registers a direct HTTPS destination in `catalog/go.yaml`. Use 1–32 lowercase ASCII letters, digits or single internal hyphens, starting with a letter. Reserve trailing `+` for inspection. Require reviewed Git history for every creation, edit and removal, recording author, date, group, reason and old/new destination. Reject links without an owner or change log.
 

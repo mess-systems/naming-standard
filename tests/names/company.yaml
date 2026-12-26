@@ -9,7 +9,7 @@ cases:
   - {kind: public-dns, name: service-desk.apps.mess.systems, invalid: true}
   - {kind: public-dns, name: api.stage.x.mess.systems, invalid: true}
   - {kind: public-dns, name: api.test.x.mess.systems, invalid: true}
-  - {kind: public-dns, name: api.tst.x.mess.systems}
+  - {kind: public-dns, name: api.tst.x.mess.systems, invalid: true}
   - {kind: public-dns, name: api.stage.linked-workspace.x.mess.systems, invalid: true}
   - {kind: public-dns, name: api.test.linked-workspace.x.mess.systems, invalid: true}
   - {kind: public-dns, name: www.linked-workspace.x.mess.systems, invalid: true}
@@ -52,7 +52,7 @@ cases:
   - {kind: go-link, name: https://go.svc.mess.systems/unknown, invalid: true}
   - {kind: go-link, name: https://go.svc.mess.systems/../help, invalid: true}
   - {kind: public-dns, name: app.model-access.x.mess.systems}
-  - {kind: public-dns, name: api.tst.model-access.x.mess.systems}
+  - {kind: public-dns, name: api.tst.model-access.x.mess.systems, invalid: true}
   - {kind: exception-name, name: vpn.mess.systems}
   - {kind: exception-name, name: okta.mess.systems, invalid: true}
   - {kind: exception-name, name: login-keycloak.mess.systems, invalid: true}

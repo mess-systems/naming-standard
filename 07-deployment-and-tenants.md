@@ -17,7 +17,7 @@ mess.systems has two contours. They share the character rules, the "names never 
 | Logical identity | `<capability>.<domain>.<plane>` | `<service>.<domain>.<product>` |
 | Uniqueness of the leftmost code | Capability code unique in the whole company | Service unique within its product |
 | Internal DNS, production | env omitted: `git.sdlc.eng.svc.mess.systems` | env always written: `store.records.x.prd.svc.mess.systems` |
-| Public DNS | `www.mess.systems`, `<capability>.apps.mess.systems` | `api.<product-domain>`, `api.stg.<product-domain>` |
+| Public DNS | `www.mess.systems`, `<capability>.apps.mess.systems` | `api.<product-domain>`, production only |
 | Cost axis | `capability` | `product`, `domain`, `service` |
 | SPIFFE trust domain | `mess.systems`, non-prod `<env>.mess.systems` | `product.mess.systems`, `nonprod.product.mess.systems`, `sandbox.product.mess.systems` |
 
@@ -76,13 +76,14 @@ Internal names in the product contour:
 - `prd` is always written. The corporate rule "env omitted in prod" ([01 section 3.1](01-naming-conventions.md#31-grammar-a-internal)) is not changed and does not apply here.
 - A component that needs its own name adds it to the service label: `store-worker.records.x.prd.svc.mess.systems`.
 
-Public names stay clean:
+Public names serve production only and stay clean:
 
 ```
 api.<product-domain>                 # production
-api.stg.<product-domain>             # non-production surface
 app.<product-domain>, docs.<product-domain>, status.<product-domain>
 ```
+
+- Non-production environments (`stg`, `tst`, `dev`, `sbx`) have no public name, on `x.mess.systems` or on a separately registered product domain. Staff, CI and tests reach them only by the internal names above, for example `login.access.x.stg.svc.mess.systems`, through the private network.
 
 mess.systems publishes its products in the sub-zone `x.mess.systems` ([grammar B](01-naming-conventions.md#32-grammar-b-public)): the product domain is `<product>.x.mess.systems`. A product with its own registered domain uses that domain instead of the sub-zone, never both.
 
@@ -220,7 +221,7 @@ CI runs the test on every pull request. The data files are examples for the fict
 | pooled tenant key, customer name or brand in any name | [Tenants](#5-tenants) |
 | implementation (`postgresql`, `keycloak`) as a service code | [Product, domain, service, implementation](#2-product-domain-service-implementation) |
 | product-contour internal name without env | [Environments and DNS](#3-environments-and-dns) |
-| cell, internal domain or unregistered environment in a public name | [Environments and DNS](#3-environments-and-dns) |
+| cell, internal domain or any environment in a public name | [Environments and DNS](#3-environments-and-dns) |
 | product code equal to `shared`, `corp`, `eng` or `ext` | [Two contours](#1-two-contours) |
 | production and non-production workloads in one trust domain | [SPIFFE](#9-spiffe) |
 | resource without `residency` in the product contour | [Governance labels](#7-governance-labels) |
@@ -251,7 +252,7 @@ Some resources serve several environments at once: a cloud project, a node pool,
 
 ### 12.2 DNS alias of an env
 
-Use the codes in `catalog/environments.yaml` everywhere. The spellings `stage` and `test` are reserved and rejected even in public DNS.
+Use the codes in `catalog/environments.yaml` everywhere. The spellings `stage` and `test` are reserved and rejected in every name. No environment code appears in public DNS ([environments and DNS](#3-environments-and-dns)).
 
 ### 12.3 Clusters and node pools
 

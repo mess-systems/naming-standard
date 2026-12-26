@@ -95,12 +95,13 @@ Give `/mcp` its own OAuth resource and audience with [RFC 9728](https://www.rfc-
 | Internal service | `A`/`AAAA`, or `CNAME` to the canonical grammar-A name | `sql.data.shared.svc.mess.systems` |
 | Host | `<host>.mgmt.mess.systems`: the management zone is internal like `svc.mess.systems`, holds hosts only, and the site is already in the host name | `dc1-shared-data-postgres-prd-01.mgmt.mess.systems` |
 | Product | `CNAME` of a surface to the proxy or load balancer of the product | `model-access.x.mess.systems` |
-| Product wildcard | one per product domain and one per non-production env: `*.<product>.x.mess.systems`, `*.<env>.<product>.x.mess.systems` | `*.model-access.x.mess.systems` |
+| Product wildcard | one per product domain, production only: `*.<product>.x.mess.systems` | `*.model-access.x.mess.systems` |
 | Ownership challenge (ACME, services) | `_<purpose>.<name>` `TXT` | `_acme-challenge.model-access.x.mess.systems` |
 | CAA | on the brand zone and its sub-zones | `x.mess.systems CAA 0 issue "<ca>"` |
 
 - [DNS wildcards](https://www.rfc-editor.org/rfc/rfc4592) follow the closest existing ancestor. They confer no TLS coverage. Issue certificates per host.
 - Register public web hosts outside grammar B in `catalog/dns-exceptions.yaml`. Validate mail records separately.
+- Public DNS holds no record for `svc.mess.systems`, `mgmt.mess.systems` or any name below them; it answers `NXDOMAIN` ([grammar A](01-naming-conventions.md#31-grammar-a-internal)).
 
 ### 6.1 Mail and support
 

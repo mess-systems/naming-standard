@@ -67,12 +67,18 @@ These ten keys describe the **corporate contour**. The **product contour** (prod
 <service>[-<component>].<domain>.[<cell>.]<product>.<env>.svc.mess.systems   # 07
 ```
 
-- `svc.mess.systems` is the internal zone (split-horizon, internal CA + ACME). Not delegated publicly. `svc` here means "service zone" and is unrelated to Kubernetes `*.svc.cluster.local`, which has a different suffix and a different resolver.
+- `svc.mess.systems` is the internal zone (split-horizon, internal CA + ACME). `svc` here means "service zone" and is unrelated to Kubernetes `*.svc.cluster.local`, which has a different suffix and a different resolver.
 - The leftmost label is the **capability**, never the product (`git`, not `gitea`). The product is inventory, not part of the name.
 - Env is omitted in prod. Everywhere else (hosts, schemas, secrets) `prd` is written.
 - The product contour writes `prd` in internal DNS as well; see [07 Environments and DNS](07-deployment-and-tenants.md#3-environments-and-dns). The asymmetry is deliberate: corporate names stay short, product names parse the same way in every environment.
 - One install has exactly one canonical FQDN. Aliases are redirects, not names.
 - **A label is never an authorization input.** Reachability and rights come from mesh groups, IdP groups, and secrets-manager policies (see the [identity conventions](04-identity-conventions.md)). Two consumers of the same install use the same name and different groups.
+
+Split-horizon:
+
+- Public DNS answers `NXDOMAIN` for `svc.mess.systems`, `mgmt.mess.systems` and every name below them. The public zone holds no `NS`, `A`, `AAAA` or wildcard record for these names, and no public `NS` delegation points to them.
+- Inside the network, `svc.mess.systems` and `mgmt.mess.systems` are two zones. Neither is split into further delegated subzones.
+- Certificates for names under `svc.mess.systems` and `mgmt.mess.systems` come only from the internal CA. Never issue them through public ACME: a public CA logs every certificate in [Certificate Transparency](https://www.rfc-editor.org/rfc/rfc9162), which would publish the internal name.
 
 One exact private exception in `catalog/go.yaml` gives staff the HTTPS entry `go.svc.mess.systems`. Its canonical service is `go.collab.corp.svc.mess.systems` (capability `go`, domain `collab`). No other shortened host is implied. See [04 §4.3](04-identity-conventions.md).
 
@@ -83,17 +89,24 @@ www.mess.systems                              # brand
 auth.mess.systems                             # customer sign-in
 <capability>.apps.mess.systems                # ext partner/demo portals
 x.mess.systems                                # showcase
-<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status
+<platform-surface>.x.mess.systems             # www | api | docs | status
 <product>.x.mess.systems                      # product apex
-<surface>[.<env>].<product>.x.mess.systems    # www | app | api | docs | status
-<surface>[.<env>].<registered-domain>         # independent product domain
+<surface>.<product>.x.mess.systems            # www | app | api | docs | status
+<surface>.<registered-domain>                 # independent product domain
 ```
 
 - Keep `apps` for registered external portals and `x` for the showcase. Under X, `www` serves the showcase, `api` serves its catalog and `docs` and `status` are shared hubs. Keep the [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) reservation for `auth` and additionally reserve `account`. Neither is a published production host on X. The only customer issuer is `https://auth.mess.systems`.
 - For [ADR-004](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-004-contours-and-publishing.md) use the staff entry points below and one certificate per public host. The demo proposal in [ADR-020](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-020-public-demo-on-cloudflare.md) grants no DNS exception.
 - Each product owns its API. Publish its main surface at the product apex. Use the exact `public_domain` in `catalog/products.yaml`, either on X or on a separately registered domain. Never publish both. Reserve surface names, capability codes, environment codes and aliases, `apps` and `x` against product registration on X.
-- Omit production. Use short environment codes only. Exclude planes, internal domains, suppliers, directions, projects and audience segments. Reject `b2c`, `b2b`, `b2g`, `gov` and vendor words even within hyphenated labels and exceptions. Maintain the word list and portal allowlist in `catalog/public-dns.yaml`. Publish only the surfaces listed for each product.
+- Public DNS serves production only. No environment code appears in a public name. Non-production environments have no public name; they are reached only by their internal names under `svc.mess.systems` ([environments and DNS](07-deployment-and-tenants.md#3-environments-and-dns)). Exclude planes, internal domains, suppliers, directions, projects and audience segments. Reject `b2c`, `b2b`, `b2g`, `gov` and vendor words even within hyphenated labels and exceptions. Maintain the word list and portal allowlist in `catalog/public-dns.yaml`. Publish only the surfaces listed for each product.
 - Never put a product code or segment in the sign-in host. Independent installations use `auth` on their own domain. See [deployment and tenants](07-deployment-and-tenants.md).
+- The only names allowed in public DNS are:
+  - product names under `x.mess.systems`, production only, including the showcase `x.mess.systems` and its surfaces;
+  - the brand site `www.mess.systems`;
+  - mail records: `MX`, SPF, DKIM and DMARC of the streams in `catalog/mail.yaml`, and the `mail.mess.systems` and `updates.mess.systems` subdomains with their bounce domains ([mail and support](08-operations-objects.md#61-mail-and-support));
+  - the network-access services: `auth.mess.systems` and the exact names in `catalog/dns-exceptions.yaml`.
+
+  Registered external portals under `apps.mess.systems` are the remaining grammar-B form. Every other name, including every name under `svc.mess.systems` and `mgmt.mess.systems`, stays out of public DNS.
 - Only the two exact names in `catalog/dns-exceptions.yaml` may bypass the public forms. Staff must reach `vpn.mess.systems` and `work.mess.systems` before connecting. Record the canonical internal target, reason, owner group and review date. Never expose a staff tool under the brand for convenience.
 
 ```yaml
@@ -304,6 +317,9 @@ Keep API addresses until clients migrate. A redirect cannot migrate an issuer, p
 | owner, scope or env qualifier added to a name, or `--` used as a qualifier separator | [Hyphen parse rule](#11-hyphen-parse-rule) |
 | tool or site in an infrastructure-as-code repository name (`ansible-roles`, `infra-onprem`) | [Object forms](#5-object-forms) |
 | two domains in one infrastructure-as-code repository | [Object forms](#5-object-forms) |
+| environment code in a public name, or any public name of a non-production environment | [Grammar B: public](#32-grammar-b-public) |
+| public record or delegation for `svc.mess.systems`, `mgmt.mess.systems` or a name below them | [Grammar A: internal](#31-grammar-a-internal) |
+| public ACME certificate for an internal name | [Grammar A: internal](#31-grammar-a-internal) |
 | public web host outside grammar B without a registered exception | [Grammar B: public](#32-grammar-b-public) |
 | a third public sub-zone of the brand | [Grammar B: public](#32-grammar-b-public) |
 | site code not in `catalog/sites.yaml`, or a site code with a city, address or provider | [Environments and sites](#44-environments-and-sites) |
