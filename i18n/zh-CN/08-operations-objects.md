@@ -1,6 +1,6 @@
 [English](../../08-operations-objects.md) | [Русский](../ru/08-operations-objects.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `a60b331`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `83295c7`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 08. 运维对象
 
@@ -71,6 +71,8 @@
 
 ## 5. API 网关
 
+产品 API 背后的网关属于内部实现，按语法 A 命名。公共主机名不得包含网关。API 主版本写入路径，例如 `https://api.models.x.mess.systems/v1`。可使用文档中规定的版本请求头选择更细的修订版本。DNS 中禁止版本号。
+
 | 对象 | 形式 | 示例 |
 |---|---|---|
 | 产品公共界面上的路由 | `<product>-<service>-<version>` | `x-store-v1` |
@@ -86,12 +88,12 @@
 |---|---|---|
 | 内部服务 | `A`/`AAAA`，或指向语法 A 规范名称的 `CNAME` | `sql.data.shared.svc.mess.systems` |
 | 主机 | `<host>.mgmt.mess.systems`：管理区域与 `svc.mess.systems` 一样是内部区域，只包含主机，站点已在主机名中 | `dc1-shared-data-postgres-prd-01.mgmt.mess.systems` |
-| 产品 | 界面指向产品代理或负载均衡器的 `CNAME` | `arch.x.mess.systems` |
-| 产品通配符 | 每个产品域名一个，每个非生产环境一个：`*.<product>.x.mess.systems`、`*.<env>.<product>.x.mess.systems` | `*.arch.x.mess.systems` |
-| 所有权验证（ACME、服务） | `_<purpose>.<name>` `TXT` | `_acme-challenge.arch.x.mess.systems` |
+| 产品 | 界面指向产品代理或负载均衡器的 `CNAME` | `models.x.mess.systems` |
+| 产品通配符 | 每个产品域名一个，每个非生产环境一个：`*.<product>.x.mess.systems`、`*.<env>.<product>.x.mess.systems` | `*.models.x.mess.systems` |
+| 所有权验证（ACME、服务） | `_<purpose>.<name>` `TXT` | `_acme-challenge.models.x.mess.systems` |
 | CAA | 在品牌区域及其子区域上 | `x.mess.systems CAA 0 issue "<ca>"` |
 
-- 通配符只覆盖一个标签（[RFC 4592](https://www.rfc-editor.org/rfc/rfc4592)）：`*.x.mess.systems` 匹配 `arch.x.mess.systems`，但不匹配 `api.stg.arch.x.mess.systems`，后者需要自己的通配符或逐个名称的记录。
+- [DNS 通配符](https://www.rfc-editor.org/rfc/rfc4592) 取决于最近的现有祖先节点，不能提供 TLS 覆盖。每个主机单独签发证书。
 - 语法 A 和 B 之外的每条公共记录都列在 `catalog/dns-exceptions.yaml` 中（[语法 B：公共](01-naming-conventions.md#32-语法-b公共)）。
 
 ## 7. PostgreSQL 对象

@@ -1,6 +1,6 @@
 # 06. 终端约定
 
-> 译文仅供参考；规范文本为[英文版](../../06-endpoint-conventions.md)。
+> 译文仅供参考；规范文本为[英文版](../../06-endpoint-conventions.md)。 源提交 `83295c7`。
 
 员工设备（笔记本和台式机）如何命名、打标签，以及为何不进入服务 DNS。这些设备的参考架构见 [endpoint blueprint](https://github.com/mess-systems/blueprints/tree/main/endpoint)。
 
@@ -53,6 +53,7 @@
 
 - 服务区（`*.svc.mess.systems`）中不为终端建静态记录。`std-lt-a1b2c3.corp.mess.systems` 之类的名称属于语法 C，予以拒绝。名称可以出现在本地网段的动态 DNS 或 mDNS 中。
 - 名称须在设备注册**之前**登记到目录。
+- 受管设备上的 API 客户端遵守 [API 网关规则](08-operations-objects.md)。API 主版本写入路径，例如 `https://api.models.x.mess.systems/v1`。可使用文档中规定的版本请求头选择更细的修订版本。DNS 中禁止版本号。
 
 ## 8. BYOD
 

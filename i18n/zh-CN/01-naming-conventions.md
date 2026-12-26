@@ -1,6 +1,6 @@
 [English](../../01-naming-conventions.md) | [Русский](../ru/01-naming-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `018df42`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `83295c7`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # mess.systems 命名规范（v2）
 
@@ -81,18 +81,19 @@
 ### 3.2 语法 B：公共
 
 ```
-<surface>.<product-domain>            # www | app | api | docs | status | auth
-<capability>.apps.mess.systems        # ext plane on the brand domain
-<surface>.<product>.x.mess.systems    # products in the showcase sub-zone
-www.mess.systems                      # brand
+www.mess.systems                              # brand
+<capability>.apps.mess.systems                # ext partner/demo portals
+x.mess.systems                                # showcase
+<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status | auth
+<product>.x.mess.systems                      # product apex
+<surface>[.<env>].<product>.x.mess.systems    # www | app | api | docs | status
+<surface>[.<env>].<registered-domain>         # independent product domain
 ```
 
-- 公共名称绝不包含平面、域、环境或供应商。唯一的例外是产品的非生产界面（`api.stg.<product-domain>`，见[环境与 DNS](07-deployment-and-tenants.md#3-环境与-dns)）。
-- 品牌恰好有两个公共子区域，没有第三个：
-  - `apps.mess.systems` 承载 `ext` 能力（合作伙伴/演示门户）：`<capability>.apps.mess.systems`。它是以品牌作为产品的语法 B。
-  - `x.mess.systems` 承载产品轮廓中的产品（[部署与租户](07-deployment-and-tenants.md)）：产品域名 `<product>.x.mess.systems`，界面 `<surface>.<product>.x.mess.systems`，非生产界面 `<surface>.<env>.<product>.x.mess.systems`。拥有自己注册域名的产品使用该域名代替子区域，绝不同时使用两者。
-- `x` 是子区域标签，不是产品代码，也不是平台名称。发布在 `x.mess.systems` 中的产品集合称为**展示区**。子区域标签绝不是组织目录中的产品代码。[部署与租户](07-deployment-and-tenants.md#2-产品域服务实现)示例中的虚构产品 `x` 不在该目录中；在那里 `x.mess.systems` 是占位的产品域名。
-- 产品域名的顶点（`arch.x.mess.systems`）是产品的主界面，就像品牌的 `www`。
+- 品牌只有 `apps` 和 `x` 两个公共子区域。[ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) 为 X 保留五个名称。`www` 提供展示页，`api` 仅提供展示页和产品目录 API，`docs` 和 `status` 分别提供共享文档和服务状态，`auth` 负责所有产品的登录。
+- 每个产品拥有自己的 API。产品域名顶点提供主界面。仅使用 `catalog/products.yaml` 中登记的 `public_domain`，在 X 和独立注册域名之间二选一。X 上的产品代码不得使用界面名称、能力代码、环境代码及其别名、`apps` 或 `x`。
+- 生产环境省略环境标签。只有环境位置可使用 `catalog/environments.yaml` 中的非生产环境代码或选定的 DNS 别名。公共名称不得包含平面、内部域、供应商、业务方向、项目或客群。禁止使用 `b2c`、`b2b`、`b2g` 和 `gov`，包括以连字符分隔的词。
+- 登录主机名不得包含产品代码或客群。独立部署在自己的域名下使用 `auth`。参见[部署与租户](07-deployment-and-tenants.md)。
 - `mess.systems` 下语法 A 和 B 之外的公共名称，只允许作为 `catalog/dns-exceptions.yaml` 中登记的例外：名称、其语法 A 规范名称、原因、所有者组和复审日期。典型情况是必须在网状网络建立之前就可访问的控制平面的专用名称，例如网状网络协调器。两种语法之外且未登记的名称将被拒绝。例外绝不作为新名称的模式。
 
 ```yaml
@@ -250,7 +251,7 @@ www.mess.systems                      # brand
 ## 7. TLS
 
 - 内部：通过 `pki.iam.shared` 使用 [ACME](https://www.rfc-editor.org/rfc/rfc8555)。默认按名称签发（例如支持按需 TLS 的入口代理）。只有无法使用 ACME 的端点才使用预先签发的通配符证书：每个 `<domain>.<plane>` 组合一张，并列入部署的证书清单（示例见完整示例中的[证书](02-worked-example.md#6-证书)一节）。
-- 公共：在产品域名上通过 DNS-01 向公共 CA 申请。每个产品域名一张通配符证书。
+- 通过 DNS-01 为每个公共主机签发独立证书并使用独立密钥，将密钥泄露的影响限制在单个主机。禁止 X 和产品共用通配符证书。完整区域配置下，[Cloudflare Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/) 仅覆盖根域和一级子域，包括 `x.mess.systems`，不覆盖 `auth.x.mess.systems`。
 - SAN 中的名称始终是规范 FQDN 加上已登记的重定向名称，绝不包含遗留名称。
 
 ## 8. 提供商与出站流量
