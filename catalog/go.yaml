@@ -1,5 +1,10 @@
-# The owning group registers an exact destination. External links require a labelled notice.
+# Exact private exception to grammar A. Public exceptions are unrelated.
+entry: go.svc.mess.systems
+canonical: go.collab.corp.svc.mess.systems
+# Only reviewed final HTTPS URLs. No external shorteners.
+approved_external: []
+# Each reviewed Git change records the group, destination and reason.
 links:
-  help: {owner: role-service-desk, target: 'https://service-desk.esm.corp.svc.mess.systems/'}
-  wiki: {owner: role-collaboration, target: 'https://wiki.collab.corp.svc.mess.systems/'}
-  mail: {owner: role-messaging, target: 'https://mail.comm.corp.svc.mess.systems/'}
+  help: {owner: role-service-desk, target: 'https://service-desk.esm.corp.svc.mess.systems/', reason: Open the staff service desk}
+  wiki: {owner: role-collaboration, target: 'https://wiki.collab.corp.svc.mess.systems/', reason: Open the staff wiki}
+  mail: {owner: role-messaging, target: 'https://mail.comm.corp.svc.mess.systems/', reason: Open staff mail}

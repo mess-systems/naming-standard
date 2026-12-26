@@ -31,7 +31,7 @@ A customer signs in at `auth.northwind.example`, opens `app.model-access.x.north
 
 For the monthly Basic plan, activate access only after verifying a unique payment event. Send questions to `support@northwind.example` with the product code `model-access`. Cancelling renewal keeps the account open.
 
-A new employee opens `vpn.northwind.example` and signs in at `work.northwind.example`. After connecting, the Help tile and `go/help` both lead to `https://service-desk.esm.corp.svc.northwind.example/`. A payroll request is visible to accounting, never to IT or customer support.
+A new employee opens `vpn.northwind.example` and signs in at `work.northwind.example`. After connecting, the Help tile and `https://go.svc.northwind.example/help` both lead to `https://service-desk.esm.corp.svc.northwind.example/`. A payroll request is visible to accounting, never to IT or customer support.
 
 ## 3. Services: intake and encoding
 

@@ -47,10 +47,10 @@ cases:
   - {kind: mailbox, name: help@mess.systems}
   - {kind: mailbox, name: support@mess.systems}
   - {kind: mailbox, name: news@mail.mess.systems, invalid: true}
-  - {kind: go-link, name: go/help}
-  - {kind: go-link, name: go/wiki}
-  - {kind: go-link, name: go/unknown, invalid: true}
-  - {kind: go-link, name: go/../help, invalid: true}
+  - {kind: go-link, name: https://go.svc.mess.systems/help}
+  - {kind: go-link, name: https://go.svc.mess.systems/wiki}
+  - {kind: go-link, name: https://go.svc.mess.systems/unknown, invalid: true}
+  - {kind: go-link, name: https://go.svc.mess.systems/../help, invalid: true}
   - {kind: public-dns, name: app.model-access.x.mess.systems}
   - {kind: public-dns, name: api.tst.model-access.x.mess.systems}
   - {kind: exception-name, name: vpn.mess.systems}
@@ -77,9 +77,9 @@ cases:
   - {kind: internal-dns, name: sso.iam.shared.svc.mess.systems}
   - {kind: product-code, name: netbird-proxy, invalid: true}
   - {kind: public-dns, name: login-okta.mess.systems, registered: true, invalid: true}
-  - {kind: go-target, name: {owner: role-docs, target: 'https://docs.example/'}, invalid: true}
-  - {kind: go-target, name: {owner: role-docs, target: 'https://docs.example/', external: true}}
-  - {kind: go-target, name: {owner: role-docs, target: 'http://docs.example/', external: true}, invalid: true}
+  - {kind: go-target, name: {owner: role-docs, reason: Publish docs, target: 'https://docs.example/'}, approved: ['https://docs.example/'], invalid: true}
+  - {kind: go-target, name: {owner: role-docs, reason: Publish docs, target: 'https://docs.example/', external: true}, approved: ['https://docs.example/']}
+  - {kind: go-target, name: {owner: role-docs, reason: Publish docs, target: 'http://docs.example/', external: true}, invalid: true}
   - {kind: internal-dns, name: ci-runner.build.platform.prd.svc.mess.systems}
   - {kind: internal-dns, name: store-worker.records.dq4w9np.x.prd.svc.mess.systems}
   - {kind: internal-dns, name: store-unknown.records.x.prd.svc.mess.systems, invalid: true}
@@ -88,3 +88,15 @@ cases:
   - {kind: product-secret, name: x/records/store/c99/prd/clients, invalid: true}
   - {kind: product-secret, name: model-access/serving/payment/prd/clients, invalid: true}
   - {kind: product-secret, name: model-access/billing/payment/clients, invalid: true}
+  - {kind: internal-dns, name: go.svc.mess.systems}
+  - {kind: internal-dns, name: wiki.svc.mess.systems, invalid: true}
+  - {kind: public-dns, name: go.svc.mess.systems, invalid: true}
+  - {kind: go-link, name: 'https://go.svc.mess.systems/help+'}
+  - {kind: go-link, name: 'https://go.svc.mess.systems/help++', invalid: true}
+  - {kind: go-link, name: 'https://go.svc.mess.systems/help?url=other', invalid: true}
+  - {kind: go-link, name: 'http://go.svc.mess.systems/help', invalid: true}
+  - {kind: go-link, name: go/help, invalid: true}
+  - {kind: go-target, name: {owner: role-docs, target: 'https://wiki.collab.corp.svc.mess.systems/'}, invalid: true}
+  - {kind: go-target, name: {reason: Publish docs, target: 'https://wiki.collab.corp.svc.mess.systems/'}, invalid: true}
+  - {kind: go-target, name: {reason: Publish docs, owner: role-docs, target: 'https://go.svc.mess.systems/help'}, invalid: true}
+  - {kind: go-target, name: {reason: Publish docs, owner: role-docs, target: 'https://short.example/x', external: true}, invalid: true}

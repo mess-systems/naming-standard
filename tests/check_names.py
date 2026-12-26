@@ -42,7 +42,10 @@ CAPABILITIES = set(CAPABILITY_DOMAIN)
 cells = yaml.safe_load(open(f"{ROOT}/catalog/deployment.yaml"))["cells"]
 dns = yaml.safe_load(open(f"{ROOT}/catalog/public-dns.yaml"))
 mail = yaml.safe_load(open(f"{ROOT}/catalog/mail.yaml"))
-links = yaml.safe_load(open(f"{ROOT}/catalog/go.yaml"))["links"]
+go = yaml.safe_load(open(f"{ROOT}/catalog/go.yaml"))
+links = go["links"]
+GO_HOST = "go.svc.mess.systems"
+GO_BASE = f"https://{GO_HOST}/"
 actors = yaml.safe_load(open(f"{ROOT}/tests/branch-actors.yaml"))["actors"]
 ENVS = set(envs)
 # Words that read as a tool or an exposure, never as an identity, site or code.
@@ -61,6 +64,9 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def grammar_a(name):
+    if name == GO_HOST:
+        return (go["entry"] == GO_HOST and go["canonical"] == "go.collab.corp.svc.mess.systems"
+                and grammar_a(go["canonical"]))
     labels = name.split(".")
     if labels[-3:] != ["svc", "mess", "systems"] or len(name) > 253:
         return False
@@ -159,7 +165,11 @@ def mail_dns(name):
     return name in mail["streams"] or any(name == stream["return_domain"] for stream in mail["streams"].values())
 
 
-def go_target(link):
+def go_target(link, approved=None):
+    if approved is None:
+        approved = go["approved_external"]
+    if not isinstance(link.get("reason"), str) or not link["reason"].strip():
+        return False
     url = link.get("target", "")
     if not re.fullmatch(r"role-" + WORDS, link.get("owner", "")):
         return False
@@ -168,15 +178,20 @@ def go_target(link):
     host = urlsplit(url).hostname
     if not host or len(host) > 253 or "." not in host:
         return False
+    if host in {GO_HOST, go["canonical"]}:
+        return False
     if host.endswith(".svc.mess.systems"):
         return grammar_a(host)
-    return link.get("external") is True and all(
+    return link.get("external") is True and url in approved and all(
         re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in host.split(".")
     )
 
 
 def go_link(name):
-    return len(name) <= 35 and bool(re.fullmatch("go/" + WORDS, name)) and go_target(links.get(name[3:], {}))
+    if not name.startswith(GO_BASE):
+        return False
+    word = name[len(GO_BASE):].removesuffix("+")
+    return len(word) <= 32 and bool(re.fullmatch(WORDS, word)) and go_target(links.get(word, {}))
 
 
 def secrets_mount(name):
@@ -259,7 +274,7 @@ for product, entry in products.items():
             failures += 1
 
 for word in links:
-    if not go_link("go/" + word):
+    if not re.fullmatch(WORDS, word) or not go_link(GO_BASE + word):
         print(f"FAIL invalid short link: {word}")
         failures += 1
 for stream in mail["streams"].values():
@@ -300,7 +315,9 @@ for e in exceptions:
 examples = glob.glob(f"{ROOT}/tests/names/*.yaml") + glob.glob(f"{ROOT}/tests/golden/public-dns/*.yaml")
 for path in sorted(examples):
     for case in yaml.safe_load(open(path))["cases"]:
-        if case.get("registered"):
+        if case["kind"] == "go-target":
+            valid = go_target(case["name"], case.get("approved"))
+        elif case.get("registered"):
             entry = {"name": case["name"], "canonical": BOOTSTRAP["vpn.mess.systems"]}
             valid = public_dns(case["name"], entries=[entry])
         else:

@@ -74,6 +74,8 @@ These ten keys describe the **corporate contour**. The **product contour** (prod
 - One install has exactly one canonical FQDN. Aliases are redirects, not names.
 - **A label is never an authorization input.** Reachability and rights come from mesh groups, IdP groups, and secrets-manager policies (see the [identity conventions](04-identity-conventions.md)). Two consumers of the same install use the same name and different groups.
 
+One exact private exception in `catalog/go.yaml` gives staff the HTTPS entry `go.svc.mess.systems`. Its canonical service is `go.collab.corp.svc.mess.systems` (capability `go`, domain `collab`). No other shortened host is implied. See [04 §4.3](04-identity-conventions.md).
+
 ### 3.2 Grammar B: public
 
 ```

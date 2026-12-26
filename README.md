@@ -35,7 +35,7 @@ Start with the [naming procedure](01-naming-conventions.md#9-naming-procedure) a
 
 - **Two DNS grammars.** A names internal capabilities. B reserves `auth.mess.systems` for sign-in and `api.x.mess.systems` for the showcase. Each product owns its API, for example `api.model-access.x.mess.systems`. See [public names](01-naming-conventions.md).
 
-- Staff start at `work.mess.systems` and connect via `vpn.mess.systems`. Use the tiles or `go/help` and `go/wiki` inside the network. Staff requests go to `help@mess.systems`. Customers use `support@mess.systems`.
+- Staff start at `work.mess.systems` and connect via `vpn.mess.systems`. Start with the tiles. Inside NetBird staff can also use `https://go.svc.mess.systems/help`. Staff requests go to `help@mess.systems`. Customers use `support@mess.systems`.
 - **One install, one name.** Aliases are time-boxed redirects.
 - **Names carry no authorization.** Labels route and identify; access comes from groups and policies (least privilege, [NIST SP 800-53 AC-6](https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06)).
 - **Same ten metadata keys everywhere** (`plane, domain, capability, product, env, owner, tier, scope, data_class, exposure`). DNS encodes four; catalogs, secrets metadata, k8s labels, and hypervisor tags carry the rest.
