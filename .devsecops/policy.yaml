@@ -1,0 +1,26 @@
+# DevSecOps Stage 1 policy for naming-standard
+# Normalized severity order: unknown < low < medium < high < critical
+
+version: 1
+
+defaults:
+  block_at: high
+  warn_at: low
+
+tools:
+  opengrep:
+    enabled: true
+    block_at: high
+    warn_at: low
+  betterleaks:
+    enabled: true
+    block_at: medium
+    warn_at: low
+  trivy:
+    enabled: true
+    block_at: high
+    warn_at: low
+
+# Add justified exceptions with mandatory id, tool, rule_id, reason, and expires (YYYY-MM-DD).
+# Expired exceptions fail the gate.
+exceptions: []

@@ -1,0 +1,17 @@
+name: devsecops
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  stage1:
+    # Pin @<commit-sha> once mess-systems/devsecops-pipeline is published.
+    uses: mess-systems/devsecops-pipeline/.github/workflows/devsecops-stage1.yml@main
+    with:
+      policy_path: .devsecops/policy.yaml
+      betterleaks_mode: fs
