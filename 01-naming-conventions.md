@@ -64,7 +64,7 @@ These ten keys describe the **corporate contour**. The **product contour** (prod
 ```
 <capability>.<domain>.<plane>.svc.mess.systems                 # prod
 <capability>.<domain>.<plane>.<env>.svc.mess.systems           # dev|tst|stg
-<surface>.<product>.svc.mess.systems                           # superseded by 07 (product contour)
+<service>[-<component>].<domain>.[<cell>.]<product>.<env>.svc.mess.systems   # 07
 ```
 
 - `svc.mess.systems` is the internal zone (split-horizon, internal CA + ACME). Not delegated publicly. `svc` here means "service zone" and is unrelated to Kubernetes `*.svc.cluster.local`, which has a different suffix and a different resolver.
@@ -78,24 +78,32 @@ These ten keys describe the **corporate contour**. The **product contour** (prod
 
 ```
 www.mess.systems                              # brand
+auth.mess.systems                             # customer sign-in
+auth.stg.x.mess.systems                       # closed pilot only
 <capability>.apps.mess.systems                # ext partner/demo portals
 x.mess.systems                                # showcase
-<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status | auth
+<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status
 <product>.x.mess.systems                      # product apex
 <surface>[.<env>].<product>.x.mess.systems    # www | app | api | docs | status
 <surface>[.<env>].<registered-domain>         # independent product domain
 ```
 
-- The only public sub-zones are `apps` and `x`. [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) reserves five names on X. `www` serves the showcase, `api` only the showcase and catalog API, `docs` and `status` the shared hubs, and `auth` sign-in for all products.
+- Keep `apps` for registered external portals and `x` for the showcase. Under X, `www` serves the showcase, `api` serves its catalog and `docs` and `status` are shared hubs. Keep the [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) reservation for `auth` and additionally reserve `account`. Neither is a published production host on X. The only customer issuer is `https://auth.mess.systems`.
+- For [ADR-004](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-004-contours-and-publishing.md) use the staff entry points below and one certificate per public host. The demo proposal in [ADR-020](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-020-public-demo-on-cloudflare.md) grants no DNS exception.
 - Each product owns its API. Publish its main surface at the product apex. Use the exact `public_domain` in `catalog/products.yaml`, either on X or on a separately registered domain. Never publish both. Reserve surface names, capability codes, environment codes and aliases, `apps` and `x` against product registration on X.
-- Omit production. Only the optional environment slot may carry a non-production code or selected DNS alias from `catalog/environments.yaml`. Exclude plane, internal domain, vendor, direction, project and audience from public names. Reject `b2c`, `b2b`, `b2g` and `gov` even as hyphen-separated words.
+- Omit production. Use short environment codes only. Exclude planes, internal domains, suppliers, directions, projects and audience segments. Reject `b2c`, `b2b`, `b2g`, `gov` and vendor words even within hyphenated labels and exceptions. Maintain the word list and portal allowlist in `catalog/public-dns.yaml`. Publish only the surfaces listed for each product.
 - Never put a product code or segment in the sign-in host. Independent installations use `auth` on their own domain. See [deployment and tenants](07-deployment-and-tenants.md).
-- A public name under `mess.systems` outside grammars A and B is allowed only as a recorded exception in `catalog/dns-exceptions.yaml`: the name, its canonical grammar-A name, the reason, the owner group and a review date. The typical case is a vanity name for a control plane that must be reachable before the mesh is up, such as the mesh coordinator. A name outside both grammars without an entry is refused. An exception is never a pattern for a new name.
+- Only the two exact names in `catalog/dns-exceptions.yaml` may bypass the public forms. Staff must reach `vpn.mess.systems` and `work.mess.systems` before connecting. Record the canonical internal target, reason, owner group and review date. Never expose a staff tool under the brand for convenience.
 
 ```yaml
-- name: netbird.mess.systems
+- name: vpn.mess.systems
   canonical: mesh.net.shared.svc.mess.systems
-  reason: the mesh coordinator must be reachable before the mesh is up
+  reason: enrol a managed device before connecting
+  owner: role-platform-engineers
+  review: 2027-10-31
+- name: work.mess.systems
+  canonical: sso.iam.shared.svc.mess.systems
+  reason: authenticate staff before connecting and launch authorised applications
   owner: role-platform-engineers
   review: 2027-10-31
 ```
@@ -139,7 +147,8 @@ x.mess.systems                                # showcase
 | `collab` | chat, wiki, docs, video | corp |
 | `comm` | mail, notifications | corp |
 | `biz` | ERP/CRM/finance | corp |
-| `itsm` | service desk, change | corp |
+| `itsm` | IT change management | corp |
+| `esm` | enterprise service management for all staff | corp |
 | `api` | API management for products | platform |
 | `edge` | ingress for products | platform |
 | `device` | employee devices, device-side agents, virtual desktops | corp |
@@ -160,10 +169,11 @@ A code has **one meaning** in the whole company. The same code may appear in sev
 | `adlc` | `registry sandbox evals skills delivery` |
 | `ai` | `gateway inference stt tts ocr llm-traces kb docs guard assistant` |
 | `data` | `warehouse orchestrate transform ingest data-catalog bi docstore convert sql cache objects` |
-| `collab` | `chat wiki intranet video` |
+| `collab` | `chat wiki intranet video go` |
 | `comm` | `mail notify` |
-| `biz` | `crm billing` |
-| `itsm` | `service-desk change` |
+| `biz` | `crm billing customer-support` |
+| `itsm` | `change` |
+| `esm` | `service-desk` |
 | `api` | `gateway-api portal-api` |
 | `edge` | `lb` |
 | `device` | `endpoint vdi` |
@@ -198,7 +208,8 @@ Site codes are short and organisation-specific; the two above are examples. A si
 | Enterprise endpoint (laptop, desktop) | `<profile>-<form>-<asset-id>`, see [06 Endpoint conventions](06-endpoint-conventions.md) | `std-lt-a1b2c3` |
 | Git org / repo | org `<plane>` · repo `<domain>-<product>` | `eng/sdlc-gitea` |
 | Infrastructure-as-code repo, flat organisation | `<plane>-<domain>-iac` | `shared-sec-iac`, `shared-obs-iac` |
-| Infrastructure-as-code repo of a product | `<product>-<domain>-iac` | `platform-build-iac`, `shopfront-edge-iac` |
+| Product repo, single organisation | `mess-systems/<product>[-<component>]` | `mess-systems/model-access` |
+| Infrastructure-as-code repo of a product | `<product>-<domain>-iac` | `platform-build-iac`, `model-access-serving-iac` |
 | Infrastructure-as-code repo, organisation per plane | org `<plane>` · repo `<domain>-iac` | `shared/infra-iac` |
 | Shared library of roles or modules | owning repo + `-roles` or `-modules` | `shared-infra-iac-roles` |
 | Container image | `oci.sdlc.eng.svc.mess.systems/<plane>-<domain>/<product>[-<component>]:<tag>` | `oci.sdlc.eng.svc.mess.systems/corp-ai/agentgateway:1.6.0` |
@@ -207,11 +218,12 @@ Site codes are short and organisation-specific; the two above are examples. A si
 | S3 / object bucket | `<plane>-<domain>-<capability>-<env>` | `platform-data-warehouse-prd` |
 | Postgres database | `<plane>_<domain>_<capability>_<env>` | `eng_sdlc_git_prd` |
 | Postgres / ClickHouse schema | same as database | `platform_data_warehouse_prd` |
+| Product database or schema | `<product>_<domain>_<service>_<env>` | `model_access_billing_payment_prd` |
 | Dataset / dbt mart | `<plane>.<domain>.<table>` | `platform.data.catalog_coverage` |
 | Kubernetes namespace | `<product>[-<env>]`; platform services use capability | `shopfront-stg`, `gitops` |
 | Kubernetes workload | `<product>-<context>-<role>` | `shopfront-api-web` |
 | Kubernetes label | `mess.systems/<key>=<value>` | `mess.systems/plane=platform` |
-| Provider catalog ID | `<vendor>.<service>` | `acmecloud.foundation-models` |
+| Provider catalog ID | `<vendor>.<service>` | `acmecloud.foundation-inference` |
 | LLM route prefix (gateway) | `<provider-short>/<model>`; `local/` = corp inference | `acmecloud/large-chat` |
 | MCP target (gateway) | capability code; providers `<vendor>-<service>` | `convert`, `acmesearch-web` |
 | OTel `service.name`, Prometheus `job`, Loki `service_name` | application form | `corp-ai-agentgateway` |
@@ -220,7 +232,7 @@ Site codes are short and organisation-specific; the two above are examples. A si
 | Ansible inventory group | `<plane>_<domain>` and `<application>` | `corp_ai`, `corp_ai_agentgateway` |
 | OpenTofu resource name | `<application>_<env>` | `corp_ai_agentgateway_prd` |
 | Certificate (internal) | `*.<domain>.<plane>.svc.mess.systems` per domain-plane pair | `*.ai.corp.svc.mess.systems` |
-| System mail sender | `<capability>@mess.systems` | `alerts@mess.systems` |
+| Service mail | `catalog/mail.yaml` | `billing@mail.mess.systems` |
 
 Infrastructure-as-code repositories: the tool (`ansible`, `opentofu`, `terraform`) and the site (`dc1`, `cld`, a cloud name) are never part of the repository name. They become folders inside (`stacks/<site>/…`, `roles/`, `modules/`); the tool is already recorded in the label `managed-by` ([deployment and tenants](07-deployment-and-tenants.md#7-governance-labels)). One repository serves one pair of plane and domain: two systems of different domains on one machine get two repositories, and the shared machine is described in the inventory. The suffix `-iac` is reserved for infrastructure code.
 
@@ -244,10 +256,13 @@ More object forms live in other parts:
 
 One install has one base URL: `https://<fqdn>`. Path-based multi-tenancy (`/admin`, `/ui`) is the product's business; it does not appear in the FQDN. Redirects from old names are allowed for 90 days and listed in the migration table, then removed.
 
+Keep API addresses until clients migrate. A redirect cannot migrate an issuer, passkeys or SDK configuration.
+
 ## 7. TLS
 
 - Internal: [ACME](https://www.rfc-editor.org/rfc/rfc8555) against `pki.iam.shared`. Per-name issuance is the default (e.g. an ingress proxy with on-demand TLS). Pre-issued wildcards only for endpoints that cannot use ACME: one per `<domain>.<plane>` pair, listed in the deployment's certificate inventory (the [certificates](02-worked-example.md#6-certificates) step of the worked example shows one).
-- Issue a separate public certificate and key per host via DNS-01. This limits key exposure to one host. Never share a wildcard across X and products. On a full zone, [Cloudflare Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/) covers only the apex and first-level subdomains. Coverage for `x.mess.systems` stops before `auth.x.mess.systems`.
+- Issue a separate public certificate and key per host via DNS-01. This limits key exposure to one host. Never share a wildcard across X and products. On a full zone, [Cloudflare Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/) covers only the apex and first-level subdomains. Coverage for `x.mess.systems` stops before `api.x.mess.systems`.
+- Check overlapping wildcard certificates and renewal permissions before issuing sign-in certificates.
 - Names in SANs are always the canonical FQDN plus listed redirects, never legacy names.
 
 ## 8. Providers and egress
@@ -288,7 +303,7 @@ One install has one base URL: `https://<fqdn>`. Path-based multi-tenancy (`/admi
 | owner, scope or env qualifier added to a name, or `--` used as a qualifier separator | [Hyphen parse rule](#11-hyphen-parse-rule) |
 | tool or site in an infrastructure-as-code repository name (`ansible-roles`, `infra-onprem`) | [Object forms](#5-object-forms) |
 | two domains in one infrastructure-as-code repository | [Object forms](#5-object-forms) |
-| public name under `mess.systems` outside grammars A and B without an entry in `catalog/dns-exceptions.yaml` | [Grammar B: public](#32-grammar-b-public) |
+| public web host outside grammar B without a registered exception | [Grammar B: public](#32-grammar-b-public) |
 | a third public sub-zone of the brand | [Grammar B: public](#32-grammar-b-public) |
 | site code not in `catalog/sites.yaml`, or a site code with a city, address or provider | [Environments and sites](#44-environments-and-sites) |
 
@@ -305,4 +320,4 @@ One install has one base URL: `https://<fqdn>`. Path-based multi-tenancy (`/admi
 | ext / demo portal | `demo.apps.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
 | shopfront (product) / app | `app.shopfront.x.mess.systems` | `shopfront-api` | `cld-shopfront-api-prd-01` |
 
-The mesh coordinator also has the public vanity name `netbird.mess.systems`, recorded in `catalog/dns-exceptions.yaml` ([grammar B: public](#32-grammar-b-public)).
+The mesh coordinator also has the public vanity name `vpn.mess.systems`, recorded in `catalog/dns-exceptions.yaml` ([grammar B: public](#32-grammar-b-public)).

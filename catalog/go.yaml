@@ -1,0 +1,5 @@
+# The owning group registers an exact destination. External links require a labelled notice.
+links:
+  help: {owner: role-service-desk, target: 'https://service-desk.esm.corp.svc.mess.systems/'}
+  wiki: {owner: role-collaboration, target: 'https://wiki.collab.corp.svc.mess.systems/'}
+  mail: {owner: role-messaging, target: 'https://mail.comm.corp.svc.mess.systems/'}

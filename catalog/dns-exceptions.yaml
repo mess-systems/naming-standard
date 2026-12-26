@@ -1,9 +1,12 @@
-# Public names under mess.systems outside grammars A and B (01, grammar B: public).
-# Each entry names its canonical grammar-A name, the reason, the owner group and a review date.
-# An exception is never a pattern for a new name.
+# Exact names reachable before staff can join the private network.
 exceptions:
-  - name: netbird.mess.systems
+  - name: vpn.mess.systems
     canonical: mesh.net.shared.svc.mess.systems
-    reason: the mesh coordinator must be reachable before the mesh is up
+    reason: enrol a managed device before connecting
+    owner: role-platform-engineers
+    review: 2027-10-31
+  - name: work.mess.systems
+    canonical: sso.iam.shared.svc.mess.systems
+    reason: authenticate staff before connecting and launch authorised applications
     owner: role-platform-engineers
     review: 2027-10-31

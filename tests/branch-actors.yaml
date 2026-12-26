@@ -1,0 +1,2 @@
+# Synthetic directory for branch examples only. Deployments query their identity directory.
+actors: [jdoe, user-jdoe-cursor, agent-code-review]

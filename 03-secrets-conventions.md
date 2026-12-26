@@ -28,11 +28,11 @@
 | `eng/` | kv-v2 | SDLC/ADLC tooling |
 | `platform/` | kv-v2 | product-shared runtime |
 | `ext/` | kv-v2 | partner/demo portals |
-| `<product>/` | kv-v2 | one mount per product (e.g. `shopfront/`, `ledger/`) |
+| `<product>/` | kv-v2 | one mount per product (e.g. `shopfront/`, `model-access/`) |
 | `pki-root/` | pki | offline root CA, used only to sign the issuing CA |
 | `pki-int/` | pki | internal issuing CA |
-| `database-<plane>/` (e.g. `database-shared/`) | database | short-lived database credentials of one plane |
-| `ssh-<plane>/` (e.g. `ssh-shared/`) | ssh | signed SSH certificates for hosts of one plane |
+| `database-<owner>/` (e.g. `database-shared/`) | database | short-lived database credentials of one plane or product |
+| `ssh-<owner>/` (e.g. `ssh-shared/`) | ssh | signed SSH certificates for hosts of one plane or product |
 | `transit/` | transit | encryption-as-a-service keys, named `<application>` |
 | `auth/approle` | auth | workloads without SPIFFE |
 | `auth/jwt-<idp>` (e.g. `jwt-keycloak`) | auth | humans and CI via OIDC |
@@ -43,11 +43,13 @@ A legacy `secret/` mount stays until every path listed under [migration](#7-migr
 
 ### 2.1 Engines other than kv
 
-A mount of any other engine is named `<engine>-<plane>/`, so the plane stays the first isolation boundary (rule S2) and the engine is visible in every path. A vendor or product name is never a mount (`postgres/`, `mysql/`). Paths below these mounts are the engine's own API paths; the fixed depth of the [path grammar](#3-path-grammar) applies to kv mounts only.
+`<engine>-<owner>/` → `database-model-access/`, `ssh-shared/`.
+
+For database and SSH engines use a plane or registered product code. Never use a supplier as the owner. Engine-specific paths follow the engine API.
 
 | Engine | Object | Form | Example |
 |---|---|---|---|
-| database | mount | `database-<plane>/` | `database-shared/` |
+| database | mount | `database-<owner>/` | `database-shared/` |
 | database | connection | the application of the cluster ([object forms](01-naming-conventions.md#5-object-forms)) | `database-shared/config/shared-data-postgres` |
 | database | dynamic role | the database role it grants ([database roles](04-identity-conventions.md#11-database-roles)) | `database-shared/roles/eng_sdlc_git_ro` |
 | database | static role | the database account it rotates | `database-shared/static-roles/svc_eng_sdlc_forgejo` |
@@ -78,7 +80,8 @@ Rules for the ssh engine:
 ```
 <mount>/<domain>/<capability>/<env>/<item>
 <mount>/<domain>/<agent-id>/<env>/<item>          # agents: agent-id replaces capability
-<product>/<component>/<env>/<item>                # product mounts
+<product>/<domain>/<service>[/<cell>]/<env>/<item>
+model-access/billing/payment/prd/provider-example
 ```
 
 | Token | Values |
@@ -86,10 +89,10 @@ Rules for the ssh engine:
 | `<domain>` | [Domains](01-naming-conventions.md#42-domains) |
 | `<capability>` | the consumer's capability, from [Capability codes](01-naming-conventions.md#43-capability-codes-unique-across-all-domains) |
 | `<agent-id>` | `agent-<name>` from [Identity kinds](04-identity-conventions.md#2-identity-kinds) (agents consume several capabilities, so they are their own node) |
-| `<env>` | `prd dev tst stg`, required |
+| `<env>` | `prd dev tst stg sbx`, required |
 | `<item>` | [Items and fields](#4-items-and-fields) |
 
-Depth is fixed at four below the mount. Deeper paths are refused; more structure means another item, not another level.
+A KV item has four levels below the mount. Only a cell-specific product item adds a fifth. Grant service and environment access separately. Sandbox credentials are test-only.
 
 ## 4. Items and fields
 
@@ -147,7 +150,7 @@ The legacy paths below are fictional but show the five typical shapes found in a
 | `grafana/oidc` | `shared/obs/dashboards/prd/oidc` | product node becomes capability node |
 | `postgres/admin` | `shared/data/sql/prd/admin` | break-glass |
 | `ci/registry-pull` | `eng/sdlc/ci/prd/oci` | consumer = CI |
-| `shopfront/db` | `shopfront/api/prd/db` | already product-shaped; add component and env |
+| `shopfront/db` | `shopfront/sales/orders/prd/db` | add domain, service and environment |
 | `services/<other>` | under the consuming capability | resolve one by one |
 | `dev/<username>/*` | **refused** | rule [S5](#1-principles-applied): password manager or IdP-issued tokens |
 | `platform/*`, `admin/*` (tier-shaped) | tier policies ([Policies](#5-policies)) | paths are not tiers |
@@ -171,14 +174,14 @@ Policy `corp-ai-agentgateway`: read `corp/data/ai/gateway/prd/*`. Policy `agent-
 
 ## 9. Refusals
 
-- Path deeper than `<mount>/<a>/<b>/<env>/<item>`.
+- Extra path level other than a registered product cell before the environment.
 - Vendor name as a path node (`acmecloud/`, `github/`); vendors are items (`provider-*`).
 - Product name as a node under a plane mount (`mongodb/`, `grafana/`); use the capability instead.
 - Path without `env`.
 - Field named like an env var, or in UPPER/kebab case.
 - `admin` item readable by any non-t0 policy.
 - Policy or role name that differs from the identity name.
-- Copying a prod secret into `dev|tst|stg`.
-- Mount named after a vendor or product (`postgres/`) instead of `<engine>-<plane>/`.
+- Copying a prod secret into `dev|tst|stg|sbx`.
+- A mount named for a supplier instead of its owner.
 - Dynamic database role whose name differs from the database role it grants.
 - Root password of a secrets engine stored in kv.

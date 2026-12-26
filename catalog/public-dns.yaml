@@ -1,0 +1,6 @@
+# A reservation is not permission to publish.
+platform: [www, api, docs, status]
+reserved: [auth, account]
+portals: [demo]
+# Extend with each supplier's name and product tokens before onboarding.
+vendor_words: [netbird, okta, ansible, terraform, opentofu, proxmox, cursor, keycloak, microsoft, cloudflare, google, stripe, acmecloud, aws, azure, gitea, grafana, github, gitlab, postgresql, openbao]

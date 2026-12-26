@@ -1,0 +1,29 @@
+# Visible sender -> reply mailbox. The envelope sender uses the stream's return domain.
+streams:
+  mess.systems:
+    mx: true
+    return_domain: bounce.mess.systems
+    senders:
+      support: support@mess.systems
+      billing: billing@mess.systems
+      help: help@mess.systems
+  mail.mess.systems:
+    return_domain: bounce.mail.mess.systems
+    senders:
+      billing: billing@mess.systems
+      signin: support@mess.systems
+      notify: support@mess.systems
+  updates.mess.systems:
+    return_domain: bounce.updates.mess.systems
+    senders:
+      news: support@mess.systems
+# Independent queues. Each group sees only its own cases.
+inboxes:
+  support@mess.systems: [customers]
+  billing@mess.systems: [payments]
+  help@mess.systems: [technology, people, legal, accounting, facilities]
+  security@mess.systems: [security]
+  abuse@mess.systems: [abuse]
+  privacy@mess.systems: [privacy]
+  legal@mess.systems: [legal-external]
+  postmaster@mess.systems: [mail-operations]

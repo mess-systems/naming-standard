@@ -3,13 +3,15 @@
 products:
   platform:
     description: Shared services used by every product
+    components: {ci: [runner]}
     domains:
       build: [ci, registry, iac]
       obs: [logs, metrics]
-      access: [login]
+      access: [login, customer-login]
       net: [mesh]
   x:
     description: Product X, a simple records application
+    components: {store: [worker]}
     public_domain: x.example  # fictional product fixture only
     domains:
       records: [store, export]
@@ -20,17 +22,27 @@ products:
   shopfront:
     description: Example storefront
     public_domain: shopfront.x.mess.systems
+    surfaces: [app, api]
+    support_queue: shopfront
     domains:
       sales: [orders]
   linked-workspace:
     description: Workspace application
     public_domain: linked-workspace.x.mess.systems
+    surfaces: [app, api]
+    support_queue: linked-workspace
     domains: {}
-  models:
+  model-access:
     description: Model access API
-    public_domain: models.x.mess.systems
+    public_domain: model-access.x.mess.systems
+    surfaces: [app, api]
+    support_queue: model-access
     direction: ai
     projects: [model-access]
     segments: [b2c, b2b]
     domains:
       serving: [completion]
+      billing: [subscription, payment]
+      integration: [webhook]
+      usage: [metering]
+      ops: [console]
