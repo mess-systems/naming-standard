@@ -136,9 +136,9 @@ Addresses, subnets and VLAN numbers never go into a mesh name; they live in the 
 | Nameserver group | the zone with dots replaced by hyphens, then the site | `svc-mess-systems-dc1` |
 | Match domain | route the private suffix to internal resolvers | `svc.mess.systems` |
 
-Staff start at `https://work.mess.systems`. Show authorised tiles for the service desk, wiki and mail. The sign-in page must work before `vpn.mess.systems` connects. Keep `sso.iam.shared.svc.mess.systems` and `mesh.net.shared.svc.mess.systems` private.
+Staff connect through `vpn.mess.systems`, then start at `https://intranet.collab.corp.svc.mess.systems`, the employee tiles portal. Show authorised tiles for the service desk, wiki and mail. The portal is reachable only inside the private network. Keep `sso.iam.shared.svc.mess.systems` and `mesh.net.shared.svc.mess.systems` private.
 
-The tiles are the primary route. Test both bootstrap hosts before connecting. Use [NetBird Match Domains](https://docs.netbird.io/manage/dns) on supported clients. On mobile verify VPN DNS separately. Resolve and access the short-link host only through NetBird. With the tunnel down, verify that the public resolver gives no address and cached addresses cannot connect. Never use `go.mess.systems`.
+The tiles are the primary route. Test `vpn.mess.systems` before connecting and the tiles portal after connecting. Use [NetBird Match Domains](https://docs.netbird.io/manage/dns) on supported clients. On mobile verify VPN DNS separately. Resolve and access the short-link host only through NetBird. With the tunnel down, verify that the public resolver gives no address and cached addresses cannot connect. Never use `go.mess.systems`.
 
 #### 4.3.1 Staff links
 

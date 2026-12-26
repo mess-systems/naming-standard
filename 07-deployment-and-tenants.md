@@ -17,7 +17,7 @@ mess.systems has two contours. They share the character rules, the "names never 
 | Logical identity | `<capability>.<domain>.<plane>` | `<service>.<domain>.<product>` |
 | Uniqueness of the leftmost code | Capability code unique in the whole company | Service unique within its product |
 | Internal DNS, production | env omitted: `git.sdlc.eng.svc.mess.systems` | env always written: `store.records.x.prd.svc.mess.systems` |
-| Public DNS | `www.mess.systems`, `<capability>.apps.mess.systems` | `api.<product-domain>`, production only |
+| Public DNS | `www.mess.systems` | `api.<product-domain>`, production only |
 | Cost axis | `capability` | `product`, `domain`, `service` |
 | SPIFFE trust domain | `mess.systems`, non-prod `<env>.mess.systems` | `product.mess.systems`, `nonprod.product.mess.systems`, `sandbox.product.mess.systems` |
 

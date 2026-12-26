@@ -113,7 +113,6 @@ def product_code(code):
 
 BOOTSTRAP = {
     "vpn.mess.systems": "mesh.net.shared.svc.mess.systems",
-    "work.mess.systems": "sso.iam.shared.svc.mess.systems",
 }
 
 
@@ -134,8 +133,6 @@ def public_dns(name, register=True, entries=exceptions):
         return True
     if rest in (["www"], ["auth"], ["x"]):
         return True
-    if len(rest) == 2 and rest[1] == "apps":
-        return rest[0] in dns["portals"] and rest[0] in CAPABILITIES
     if not 2 <= len(rest) <= 4 or rest[-1] != "x":
         return False
     if rest[0] in PLATFORM_SURFACES and len(rest) == 2:

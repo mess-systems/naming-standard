@@ -87,7 +87,6 @@ One exact private exception in `catalog/go.yaml` gives staff the HTTPS entry `go
 ```
 www.mess.systems                              # brand
 auth.mess.systems                             # customer sign-in
-<capability>.apps.mess.systems                # ext partner/demo portals
 x.mess.systems                                # showcase
 <platform-surface>.x.mess.systems             # www | api | docs | status
 <product>.x.mess.systems                      # product apex
@@ -95,10 +94,10 @@ x.mess.systems                                # showcase
 <surface>.<registered-domain>                 # independent product domain
 ```
 
-- Keep `apps` for registered external portals and `x` for the showcase. Under X, `www` serves the showcase, `api` serves its catalog and `docs` and `status` are shared hubs. Keep the [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) reservation for `auth` and additionally reserve `account`. Neither is a published production host on X. The only customer issuer is `https://auth.mess.systems`.
+- Keep `x` for the showcase. Partner and demo portals of the `ext` plane have no public name; they use grammar A, for example `demo.gov.ext.svc.mess.systems`. Under X, `www` serves the showcase, `api` serves its catalog and `docs` and `status` are shared hubs. Keep the [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) reservation for `auth` and additionally reserve `account`. Neither is a published production host on X. The only customer issuer is `https://auth.mess.systems`.
 - For [ADR-004](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-004-contours-and-publishing.md) use the staff entry points below and one certificate per public host. The demo proposal in [ADR-020](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-020-public-demo-on-cloudflare.md) grants no DNS exception.
 - Each product owns its API. Publish its main surface at the product apex. Use the exact `public_domain` in `catalog/products.yaml`, either on X or on a separately registered domain. Never publish both. Reserve surface names, capability codes, environment codes and aliases, `apps` and `x` against product registration on X.
-- Public DNS serves production only. No environment code appears in a public name. Non-production environments have no public name; they are reached only by their internal names under `svc.mess.systems` ([environments and DNS](07-deployment-and-tenants.md#3-environments-and-dns)). Exclude planes, internal domains, suppliers, directions, projects and audience segments. Reject `b2c`, `b2b`, `b2g`, `gov` and vendor words even within hyphenated labels and exceptions. Maintain the word list and portal allowlist in `catalog/public-dns.yaml`. Publish only the surfaces listed for each product.
+- Public DNS serves production only. No environment code appears in a public name. Non-production environments have no public name; they are reached only by their internal names under `svc.mess.systems` ([environments and DNS](07-deployment-and-tenants.md#3-environments-and-dns)). Exclude planes, internal domains, suppliers, directions, projects and audience segments. Reject `b2c`, `b2b`, `b2g`, `gov` and vendor words even within hyphenated labels and exceptions. Maintain the word list in `catalog/public-dns.yaml`. Publish only the surfaces listed for each product.
 - Never put a product code or segment in the sign-in host. Independent installations use `auth` on their own domain. See [deployment and tenants](07-deployment-and-tenants.md).
 - The only names allowed in public DNS are:
   - product names under `x.mess.systems`, production only, including the showcase `x.mess.systems` and its surfaces;
@@ -106,18 +105,13 @@ x.mess.systems                                # showcase
   - mail records: `MX`, SPF, DKIM and DMARC of the streams in `catalog/mail.yaml`, and the `mail.mess.systems` and `updates.mess.systems` subdomains with their bounce domains ([mail and support](08-operations-objects.md#61-mail-and-support));
   - the network-access services: `auth.mess.systems` and the exact names in `catalog/dns-exceptions.yaml`.
 
-  Registered external portals under `apps.mess.systems` are the remaining grammar-B form. Every other name, including every name under `svc.mess.systems` and `mgmt.mess.systems`, stays out of public DNS.
-- Only the two exact names in `catalog/dns-exceptions.yaml` may bypass the public forms. Staff must reach `vpn.mess.systems` and `work.mess.systems` before connecting. Record the canonical internal target, reason, owner group and review date. Never expose a staff tool under the brand for convenience.
+  Every other name, including every name under `svc.mess.systems` and `mgmt.mess.systems`, stays out of public DNS.
+- Only the exact name in `catalog/dns-exceptions.yaml`, `vpn.mess.systems`, may bypass the public forms. Staff must reach `vpn.mess.systems` before connecting. The employee tiles portal is internal only, at `intranet.collab.corp.svc.mess.systems` (capability `intranet`, domain `collab`), and opens only after the private network connects ([mesh DNS](04-identity-conventions.md#43-mesh-dns)). Record the canonical internal target, reason, owner group and review date. Never expose a staff tool under the brand for convenience.
 
 ```yaml
 - name: vpn.mess.systems
   canonical: mesh.net.shared.svc.mess.systems
   reason: enrol a managed device before connecting
-  owner: role-platform-engineers
-  review: 2027-10-31
-- name: work.mess.systems
-  canonical: sso.iam.shared.svc.mess.systems
-  reason: authenticate staff before connecting and launch authorised applications
   owner: role-platform-engineers
   review: 2027-10-31
 ```
@@ -334,7 +328,7 @@ Keep API addresses until clients migrate. A redirect cannot migrate an issuer, p
 | corp / ai / gateway / agentgateway / stg | `gateway.ai.corp.stg.svc.mess.systems` | `corp-ai-agentgateway` | `dc1-corp-ai-agentgateway-stg-01` |
 | platform / data / docstore / MongoDB / prd | `docstore.data.platform.svc.mess.systems` | `platform-data-mongodb` | `dc1-platform-data-mongodb-prd-01..03` |
 | shared / net / mesh / NetBird / prd | `mesh.net.shared.svc.mess.systems` | `shared-net-netbird` | `dc1-shared-net-netbird-prd-01` |
-| ext / demo portal | `demo.apps.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
+| ext / demo portal | `demo.gov.ext.svc.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
 | shopfront (product) / app | `app.shopfront.x.mess.systems` | `shopfront-api` | `cld-shopfront-api-prd-01` |
 
 The mesh coordinator also has the public vanity name `vpn.mess.systems`, recorded in `catalog/dns-exceptions.yaml` ([grammar B: public](#32-grammar-b-public)).

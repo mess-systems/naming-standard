@@ -1,7 +1,11 @@
 # Company decisions and independent negative examples.
 cases:
   - {kind: public-dns, name: vpn.mess.systems}
-  - {kind: public-dns, name: work.mess.systems}
+  - {kind: public-dns, name: work.mess.systems, invalid: true}
+  - {kind: internal-dns, name: intranet.collab.corp.svc.mess.systems}
+  - {kind: internal-dns, name: demo.gov.ext.svc.mess.systems}
+  - {kind: public-dns, name: demo.apps.mess.systems, invalid: true}
+  - {kind: exception-name, name: work.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.mess.systems}
   - {kind: public-dns, name: service-desk.mess.systems, invalid: true}
   - {kind: public-dns, name: go.mess.systems, invalid: true}

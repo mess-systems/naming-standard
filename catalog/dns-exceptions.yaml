@@ -5,8 +5,3 @@ exceptions:
     reason: enrol a managed device before connecting
     owner: role-platform-engineers
     review: 2027-10-31
-  - name: work.mess.systems
-    canonical: sso.iam.shared.svc.mess.systems
-    reason: authenticate staff before connecting and launch authorised applications
-    owner: role-platform-engineers
-    review: 2027-10-31
