@@ -1,6 +1,6 @@
 [English](../../03-secrets-conventions.md) | [Русский](../ru/03-secrets-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `a60b331`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 机密规范：OpenBao 与 HashiCorp Vault
 
@@ -32,11 +32,11 @@
 | `eng/` | kv-v2 | SDLC/ADLC 工具 |
 | `platform/` | kv-v2 | 产品共享运行时 |
 | `ext/` | kv-v2 | 合作伙伴/演示门户 |
-| `<product>/` | kv-v2 | 每个产品一个挂载点（例如 `shopfront/`、`ledger/`） |
+| `<product>/` | kv-v2 | 每个产品一个挂载点（例如 `shopfront/`、`model-access/`） |
 | `pki-root/` | pki | 离线根 CA，仅用于签署签发 CA |
 | `pki-int/` | pki | 内部签发 CA |
-| `database-<plane>/`（例如 `database-shared/`） | database | 一个平面的短期数据库凭据 |
-| `ssh-<plane>/`（例如 `ssh-shared/`） | ssh | 一个平面主机的已签名 SSH 证书 |
+| `database-<owner>/`（例如 `database-shared/`） | database | 一个平面或产品的短期数据库凭据 |
+| `ssh-<owner>/`（例如 `ssh-shared/`） | ssh | 一个平面或产品主机的已签名 SSH 证书 |
 | `transit/` | transit | 加密即服务密钥，以 `<application>` 命名 |
 | `auth/approle` | auth | 不使用 SPIFFE 的工作负载 |
 | `auth/jwt-<idp>`（例如 `jwt-keycloak`） | auth | 通过 OIDC 认证的人员和 CI |
@@ -47,11 +47,13 @@
 
 ### 2.1 kv 以外的引擎
 
-任何其他引擎的挂载点命名为 `<engine>-<plane>/`，使平面仍是第一道隔离边界（规则 S2），并使引擎在每条路径中可见。供应商或产品名称绝不作为挂载点（`postgres/`、`mysql/`）。这些挂载点下的路径是引擎自身的 API 路径；[路径语法](#3-路径语法)的固定深度只适用于 kv 挂载点。
+`<engine>-<owner>/` → `database-model-access/`, `ssh-shared/`.
+
+数据库和 SSH 引擎使用平面或已登记的产品代码。供应商不得作为所有者。引擎内部路径由其 API 定义。
 
 | 引擎 | 对象 | 形式 | 示例 |
 |---|---|---|---|
-| database | 挂载点 | `database-<plane>/` | `database-shared/` |
+| database | 挂载点 | `database-<owner>/` | `database-shared/` |
 | database | 连接 | 集群的应用名（[对象形式](01-naming-conventions.md#5-对象形式)） | `database-shared/config/shared-data-postgres` |
 | database | 动态角色 | 其授予的数据库角色（[数据库角色](04-identity-conventions.md#11-数据库角色)） | `database-shared/roles/eng_sdlc_git_ro` |
 | database | 静态角色 | 其轮换的数据库账号 | `database-shared/static-roles/svc_eng_sdlc_forgejo` |
@@ -82,7 +84,8 @@ ssh 引擎规则：
 ```
 <mount>/<domain>/<capability>/<env>/<item>
 <mount>/<domain>/<agent-id>/<env>/<item>          # agents: agent-id replaces capability
-<product>/<component>/<env>/<item>                # product mounts
+<product>/<domain>/<service>[/<cell>]/<env>/<item>
+model-access/billing/payment/prd/provider-example
 ```
 
 | 令牌 | 取值 |
@@ -90,10 +93,10 @@ ssh 引擎规则：
 | `<domain>` | [域](01-naming-conventions.md#42-域) |
 | `<capability>` | 使用方的能力，见[能力代码](01-naming-conventions.md#43-能力代码在所有域中唯一) |
 | `<agent-id>` | [身份类型](04-identity-conventions.md#2-身份类型)中的 `agent-<name>`（智能体会使用多种能力，因此自成一个节点） |
-| `<env>` | `prd dev tst stg`——必填 |
+| `<env>` | `prd dev tst stg sbx`——必填 |
 | `<item>` | [条目与字段](#4-条目与字段) |
 
-挂载点以下的深度固定为四级。更深的路径一律拒绝；需要更多结构时应增加条目，而不是增加层级。
+KV 挂载点下有四层，只有特定产品单元可以增加第五层。按服务和环境分别授权。沙箱只用测试凭据。
 
 ## 4. 条目与字段
 
@@ -151,7 +154,7 @@ HCL 路径形式：`path "<mount>/data/<domain>/<capability>/<env>/*"`，列表�
 | `grafana/oidc` | `shared/obs/dashboards/prd/oidc` | 产品节点 改为 能力节点 |
 | `postgres/admin` | `shared/data/sql/prd/admin` | 紧急访问 |
 | `ci/registry-pull` | `eng/sdlc/ci/prd/oci` | 使用方 = CI |
-| `shopfront/db` | `shopfront/api/prd/db` | 已是产品形态；补充组件和环境 |
+| `shopfront/db` | `shopfront/sales/orders/prd/db` | 加入域、服务和环境 |
 | `services/<other>` | 放到使用方能力之下 | 逐一处理 |
 | `dev/<username>/*` | **拒绝** | 规则 [S5](#1-所采用的原则)：使用密码管理器或 IdP 颁发的令牌 |
 | `platform/*`、`admin/*`（按层级划分） | 层级策略（[策略](#5-策略)） | 路径不是层级 |
@@ -175,14 +178,14 @@ corp/ai/agent-code-review/prd/gateway       api_key, url          # consumer cop
 
 ## 9. 拒绝规则
 
-- 路径深度超过 `<mount>/<a>/<b>/<env>/<item>`。
+- 除环境前已登记的产品单元外，禁止多余层级。
 - 供应商名称作为路径节点（`acmecloud/`、`github/`）——供应商应为条目（`provider-*`）。
 - 产品名称作为平面挂载点下的节点（`mongodb/`、`grafana/`）——应改用能力。
 - 路径中没有 `env`。
 - 字段以环境变量命名，或使用大写/kebab 风格。
 - `admin` 条目可被任何非 t0 策略读取。
 - 策略或角色名称与身份名称不一致。
-- 将生产机密复制到 `dev|tst|stg`。
-- 以供应商或产品命名的挂载点（`postgres/`），而不是 `<engine>-<plane>/`。
+- 将生产机密复制到 `dev|tst|stg|sbx`。
+- 以供应商代替挂载点所有者。
 - 动态数据库角色的名称与其授予的数据库角色不同。
 - 机密引擎的 root 密码存放在 kv 中。

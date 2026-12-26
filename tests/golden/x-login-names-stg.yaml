@@ -1,4 +1,4 @@
-# One object, one env code (07 section 12.10): code everywhere, DNS alias only in public DNS.
+# One object, one env code (07 section 12.10): code everywhere, including public DNS.
 metadata:
   contour: product
   product: x
@@ -16,7 +16,7 @@ metadata:
     gitops-app: x-access-login-stg
     service-account: svc-x-access-login-stg
     bucket: x-access-login-stg
-    public-dns: api.stage.x.mess.systems
+    public-dns: api.stg.x.example
 expect:
   dns: login.access.x.stg.svc.mess.systems
   otel:

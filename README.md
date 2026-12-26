@@ -33,7 +33,9 @@ Start with the [naming procedure](01-naming-conventions.md#9-naming-procedure) a
 
 ## Core ideas in one screen
 
-- **Two DNS grammars, no third.** Internal: `<capability>.<domain>.<plane>[.<env>].svc.<company-domain>`. Public: `<surface>.<product-domain>`. The leftmost label is the capability, never the product.
+- **Two DNS grammars.** A names internal capabilities. B reserves `auth.mess.systems` for sign-in and `api.x.mess.systems` for the showcase. Each product owns its API, for example `api.model-access.x.mess.systems`. See [public names](01-naming-conventions.md).
+
+- Staff start at `work.mess.systems` and connect via `vpn.mess.systems`. Start with the tiles. Inside NetBird staff can also use `https://go.svc.mess.systems/help`. Staff requests go to `help@mess.systems`. Customers use `support@mess.systems`.
 - **One install, one name.** Aliases are time-boxed redirects.
 - **Names carry no authorization.** Labels route and identify; access comes from groups and policies (least privilege, [NIST SP 800-53 AC-6](https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06)).
 - **Same ten metadata keys everywhere** (`plane, domain, capability, product, env, owner, tier, scope, data_class, exposure`). DNS encodes four; catalogs, secrets metadata, k8s labels, and hypervisor tags carry the rest.
@@ -82,11 +84,11 @@ This version also contains the changes prepared as v2.6, which was not released 
 ### v2.5
 
 - Product contour, new [section 12](07-deployment-and-tenants.md#12-infrastructure-objects-of-a-product-v25) on infrastructure objects. The corporate contour (parts 01 to 06) is unchanged.
-- Environment class `prd`, `nonprod`, `sandbox` for resources that serve several envs; optional env DNS alias (`stage`, `test`) allowed only in public DNS.
+- Shared resources use `prd`, `nonprod` or `sandbox`. Individual environments always use short codes.
 - Forms for clusters and node pools (`<product>-k8s-<env-or-class>`, `-multi`), container images and tags, hosts with several roles (metadata `roles`), IaC stacks and state keys, buckets with an optional `<org>-` prefix for providers with global names.
 - Boundary rule between product `platform` and corporate services; new platform service `iac`, CI runner as component `runner` of `ci`.
 - Naming and required metadata (`owner`, `consumer`, `expires`) for access tokens issued by external systems.
-- Executable standard: catalog keys `class`, `dns_alias`, `global_bucket_names`; schema fields `names`, `roles`; golden test "one object, one env code".
+- Executable standard: catalog keys `class`, `reserved_alias`, `global_bucket_names`; schema fields `names`, `roles`; golden test "one object, one env code".
 
 ### v2.4
 

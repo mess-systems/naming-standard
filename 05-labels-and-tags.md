@@ -26,6 +26,7 @@ A newly created organization on a self-hosted forge could not run any CI job: it
 | `capability` | capability codes | [01 section 4.3](01-naming-conventions.md#43-capability-codes-unique-across-all-domains) |
 | `product` | install code | catalog |
 | `env` | `prd stg tst dev` | [01 section 4.4](01-naming-conventions.md#44-environments-and-sites) |
+| `support-queue` | optional routing label only, grants no access | `catalog/products.yaml` → `support_queue` |
 | `owner` | group ID, never a person | [04 section 5](04-identity-conventions.md#5-owners) |
 | `data-class` | `public internal confidential restricted` | [01 section 2](01-naming-conventions.md#2-the-ten-metadata-keys) |
 | `cost-center` | catalog code, e.g. `cc-platform` | see section 2 |

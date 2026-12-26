@@ -1,18 +1,48 @@
-# Fictional product X. Service codes are unique within a product.
+# Service codes are unique within a product. Only public_domain opts a product into public DNS.
+# direction, projects and segments are optional portfolio metadata. Never derive DNS from them.
 products:
   platform:
     description: Shared services used by every product
+    components: {ci: [runner]}
     domains:
       build: [ci, registry, iac]
       obs: [logs, metrics]
-      access: [login]
+      access: [login, customer-login]
       net: [mesh]
   x:
     description: Product X, a simple records application
-    public_domain: x.mess.systems
+    components: {store: [worker]}
+    public_domain: x.example  # fictional product fixture only
     domains:
       records: [store, export]
       access: [login, session]
       billing: [subscription, payment]
       integration: [webhook]
       admin: [console]
+  shopfront:
+    description: Example storefront
+    public_domain: shopfront.x.mess.systems
+    surfaces: [app, api]
+    support_queue: shopfront
+    domains:
+      sales: [orders]
+  linked-workspace:
+    description: Workspace application
+    public_domain: linked-workspace.x.mess.systems
+    surfaces: [app, api]
+    support_queue: linked-workspace
+    domains: {}
+  model-access:
+    description: Model access API
+    public_domain: model-access.x.mess.systems
+    surfaces: [app, api]
+    support_queue: model-access
+    direction: ai
+    projects: [model-access]
+    segments: [b2c, b2b]
+    domains:
+      serving: [completion]
+      billing: [subscription, payment]
+      integration: [webhook]
+      usage: [metering]
+      ops: [console]

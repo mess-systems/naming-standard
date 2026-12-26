@@ -24,6 +24,14 @@ Northwind Traders runs about a dozen services on a two-node hypervisor in its of
 | Public ext | `apps.northwind.example` | B, brand as product |
 | Brand | `www.northwind.example` | B |
 | Product | `app.shopfront.example` | B |
+| Shared sign-in | `auth.northwind.example` | B |
+| Catalog and model APIs | `api.x.northwind.example`, `api.model-access.x.northwind.example` | B |
+
+A customer signs in at `auth.northwind.example`, opens `app.model-access.x.northwind.example/account` or `/billing` and pays on the provider’s hosted page. A receipt comes from `billing@mail.northwind.example`. A reply goes to `billing@northwind.example`.
+
+For the monthly Basic plan, activate access only after verifying a unique payment event. Send questions to `support@northwind.example` with the product code `model-access`. Cancelling renewal keeps the account open.
+
+A new employee opens `vpn.northwind.example` and signs in at `work.northwind.example`. After connecting, the Help tile and `https://go.svc.northwind.example/help` both lead to `https://service-desk.esm.corp.svc.northwind.example/`. A payroll request is visible to accounting, never to IT or customer support.
 
 ## 3. Services: intake and encoding
 
@@ -98,7 +106,7 @@ Per-name ACME is the default. Only endpoints that cannot use ACME get a pre-issu
 *.sdlc.eng.svc.northwind.example
 ```
 
-Public: `*.apps.northwind.example` and `*.shopfront.example` via DNS-01.
+Each public host gets its own DNS-01 certificate and key, including `demo.apps.northwind.example`, `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
 
 ## 7. Names refused during the migration
 

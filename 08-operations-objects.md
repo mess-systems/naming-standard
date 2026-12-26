@@ -4,6 +4,8 @@ Forms for the objects that appear while systems run: branches and tags, CI jobs,
 
 ## 1. Git branches and tags
 
+In a single organisation use `mess-systems/<product>[-<component>]` for application repositories. Check the branch author against the identity directory. The synthetic directory in `tests/branch-actors.yaml` is for tests only.
+
 | Object | Form | Example |
 |---|---|---|
 | Default branch | `main` | `main` |
@@ -67,6 +69,16 @@ The numeric ID of a guest (VM ID, container number) is inventory, not a name: it
 
 ## 5. API gateways
 
+A gateway behind a product API is an internal implementation named by grammar A. Keep it out of the public host. Put the major API version in the path, for example `https://api.model-access.x.mess.systems/v1`. A documented version header may select a finer revision. Never encode versions in DNS.
+
+Use `https://api.model-access.x.mess.systems/v1` for the product. The profile and subscription are at `app.model-access.x.mess.systems/account` and `app.model-access.x.mess.systems/billing`. The provider hosts checkout. Confirm the payment server-side using verified, deduplicated events. A browser return cannot activate a plan.
+
+Register prices by product, plan, interval and currency. Track API key IDs, environment, scopes, expiry and revocation. Receive signed events at `/v1/webhooks/<provider>`. Verify time and signature before processing. Publish `<product>.<entity>.<verb>` with a schema version and stable event ID. Retry with bounded backoff, then use `<product>-<domain>-<stream>-<env>-dlq`. The normal queue omits `-dlq`.
+
+Sign outbound deliveries per subscription and retry with the same event ID. Map `basic-monthly-usd` to a provider price per environment. Cancel renewal independently of account closure. Resolve outstanding subscriptions and revoke keys before deleting an account.
+
+Give `/mcp` its own OAuth resource and audience with [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html) metadata. Register mobile links under `/open/`. Maintain app association files while old clients are supported. Assign owners and renewal dates to `/.well-known/security.txt` and discovery records.
+
 | Object | Form | Example |
 |---|---|---|
 | Route on the public surface of a product | `<product>-<service>-<version>` | `x-store-v1` |
@@ -82,13 +94,23 @@ The numeric ID of a guest (VM ID, container number) is inventory, not a name: it
 |---|---|---|
 | Internal service | `A`/`AAAA`, or `CNAME` to the canonical grammar-A name | `sql.data.shared.svc.mess.systems` |
 | Host | `<host>.mgmt.mess.systems`: the management zone is internal like `svc.mess.systems`, holds hosts only, and the site is already in the host name | `dc1-shared-data-postgres-prd-01.mgmt.mess.systems` |
-| Product | `CNAME` of a surface to the proxy or load balancer of the product | `arch.x.mess.systems` |
-| Product wildcard | one per product domain and one per non-production env: `*.<product>.x.mess.systems`, `*.<env>.<product>.x.mess.systems` | `*.arch.x.mess.systems` |
-| Ownership challenge (ACME, services) | `_<purpose>.<name>` `TXT` | `_acme-challenge.arch.x.mess.systems` |
+| Product | `CNAME` of a surface to the proxy or load balancer of the product | `model-access.x.mess.systems` |
+| Product wildcard | one per product domain and one per non-production env: `*.<product>.x.mess.systems`, `*.<env>.<product>.x.mess.systems` | `*.model-access.x.mess.systems` |
+| Ownership challenge (ACME, services) | `_<purpose>.<name>` `TXT` | `_acme-challenge.model-access.x.mess.systems` |
 | CAA | on the brand zone and its sub-zones | `x.mess.systems CAA 0 issue "<ca>"` |
 
-- A wildcard covers exactly one label ([RFC 4592](https://www.rfc-editor.org/rfc/rfc4592)): `*.x.mess.systems` matches `arch.x.mess.systems` but not `api.stg.arch.x.mess.systems`, which needs its own wildcard or a record per name.
-- Every public record outside grammars A and B is listed in `catalog/dns-exceptions.yaml` ([grammar B: public](01-naming-conventions.md#32-grammar-b-public)).
+- [DNS wildcards](https://www.rfc-editor.org/rfc/rfc4592) follow the closest existing ancestor. They confer no TLS coverage. Issue certificates per host.
+- Register public web hosts outside grammar B in `catalog/dns-exceptions.yaml`. Validate mail records separately.
+
+### 6.1 Mail and support
+
+`catalog/mail.yaml` separates mailboxes, signing domains and envelope returns from web hosts. Publish SPF on the MAIL FROM domain, DKIM at `<selector>._domainkey.<domain>` and [DMARC](https://www.rfc-editor.org/rfc/rfc9989.html) at `_dmarc.<domain>`. Align the signing domain with From. Separate keys, complaints and returns for receipts (`billing@mail.mess.systems`, replies to `billing@mess.systems`) and news (`news@updates.mess.systems`).
+
+Customers use `support@mess.systems`. Route to `support_queue` by product, triage unknown products centrally. Use a separate product address only for a separate seller, contractual channel or sale. Agents use `customer-support.biz.corp.svc.mess.systems` with case-specific rights.
+
+Intake assigns cases. Only assigned specialists see content. Audit handoffs, revoke previous access and test isolation in mail copies and exports. On sale disconnect the old queue and agent groups.
+
+Staff use `help@mess.systems` and `service-desk.esm.corp.svc.mess.systems`. Separate IT, HR, legal, accounting and facilities queues. Restrict initial triage and enforce separation in search, attachments, notifications and exports. IT must not see HR or legal cases. Reports of misconduct use an independent confidential channel outside the shared inbox and portal.
 
 ## 7. PostgreSQL objects
 
@@ -97,9 +119,12 @@ The numeric ID of a guest (VM ID, container number) is inventory, not a name: it
 | Cluster, corporate contour | the application: `<plane>-<domain>-<product>` | `shared-data-postgres` |
 | Cluster, product contour | [environment class](07-deployment-and-tenants.md#121-environment-class) | `x-records-store-nonprod` |
 | Database, schema | [object forms](01-naming-conventions.md#5-object-forms) | `eng_sdlc_git_prd` |
+| Product database and schema | `<product>_<domain>_<service>_<env>` | `model_access_billing_payment_prd` |
 | Role, temporary user | [database roles](04-identity-conventions.md#11-database-roles), [temporary database users](04-identity-conventions.md#111-temporary-database-users) | `eng_sdlc_git_ro`, `v_oidc_jdoe_eng_sdlc_git_ro_20261031t020000z_k7m2qa` |
 | Replication slot | `<consumer>_<purpose>` (snake_case) | `svc_shared_infra_backup_wal` |
 | Publication, subscription | `<database>_<purpose>` | `eng_sdlc_git_prd_cdc` |
+
+Convert hyphens to underscores and check collisions before provisioning. Append `_ro`, `_rw` or `_owner` to the product database name for persistent roles.
 
 ## 8. Refusals (reject the name if…)
 
@@ -110,4 +135,4 @@ The numeric ID of a guest (VM ID, container number) is inventory, not a name: it
 | host or IP address in the name of a snapshot, job or route | [Backups and snapshots](#3-backups-and-snapshots), [API gateways](#5-api-gateways) |
 | VM ID or container number as a name or part of a name | [Hypervisor guests](#4-hypervisor-guests) |
 | a name two labels below a wildcard that relies on that wildcard | [DNS records](#6-dns-records) |
-| public DNS record outside the grammars without an entry in the exceptions register | [DNS records](#6-dns-records) |
+| unregistered web exception | [DNS records](#6-dns-records) |

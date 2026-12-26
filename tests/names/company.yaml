@@ -1,0 +1,102 @@
+# Company decisions and independent negative examples.
+cases:
+  - {kind: public-dns, name: vpn.mess.systems}
+  - {kind: public-dns, name: work.mess.systems}
+  - {kind: public-dns, name: auth.mess.systems}
+  - {kind: public-dns, name: service-desk.mess.systems, invalid: true}
+  - {kind: public-dns, name: go.mess.systems, invalid: true}
+  - {kind: public-dns, name: go.apps.mess.systems, invalid: true}
+  - {kind: public-dns, name: service-desk.apps.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.stage.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.test.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.tst.x.mess.systems}
+  - {kind: public-dns, name: api.stage.linked-workspace.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.test.linked-workspace.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: www.linked-workspace.x.mess.systems, invalid: true}
+  - {kind: internal-dns, name: service-desk.esm.corp.svc.mess.systems}
+  - {kind: internal-dns, name: service-desk.itsm.corp.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: change.itsm.corp.svc.mess.systems}
+  - {kind: internal-dns, name: go.collab.corp.svc.mess.systems}
+  - {kind: internal-dns, name: customer-support.biz.corp.svc.mess.systems}
+  - {kind: internal-dns, name: fake-cap.ai.ext.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: wiki.iam.corp.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: wiki.collab.corp.sbx.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: store.records.x.prd.svc.mess.systems}
+  - {kind: internal-dns, name: store-worker.records.c01.x.prd.svc.mess.systems}
+  - {kind: internal-dns, name: login.access.platform.prd.svc.mess.systems}
+  - {kind: internal-dns, name: login.access.platform.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: missing.access.platform.stg.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: completion.serving.model-access.prd.svc.mess.systems}
+  - {kind: internal-dns, name: completion.serving.c01.model-access.prd.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: store.records.c99.x.prd.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: store.records.x.stage.svc.mess.systems, invalid: true}
+  - {kind: secrets-mount, name: database-model-access/}
+  - {kind: secrets-mount, name: ssh-linked-workspace/}
+  - {kind: iac-repo, name: model-access-serving-iac}
+  - {kind: iac-repo, name: platform-records-iac, invalid: true}
+  - {kind: branch, name: shopfront/billing, invalid: true}
+  - {kind: branch, name: billing/update, invalid: true}
+  - {kind: mail-dns, name: _dmarc.mess.systems}
+  - {kind: mail-dns, name: _dmarc.mail.mess.systems}
+  - {kind: mail-dns, name: tx1._domainkey.mail.mess.systems}
+  - {kind: mail-dns, name: news1._domainkey.updates.mess.systems}
+  - {kind: mail-dns, name: _dmarc.unknown.mess.systems, invalid: true}
+  - {kind: mail-dns, name: _domainkey.mail.mess.systems, invalid: true}
+  - {kind: mail-dns, name: "bad!._domainkey.mess.systems", invalid: true}
+  - {kind: public-dns, name: _dmarc.mess.systems, invalid: true}
+  - {kind: mailbox, name: help@mess.systems}
+  - {kind: mailbox, name: support@mess.systems}
+  - {kind: mailbox, name: news@mail.mess.systems, invalid: true}
+  - {kind: go-link, name: https://go.svc.mess.systems/help}
+  - {kind: go-link, name: https://go.svc.mess.systems/wiki}
+  - {kind: go-link, name: https://go.svc.mess.systems/unknown, invalid: true}
+  - {kind: go-link, name: https://go.svc.mess.systems/../help, invalid: true}
+  - {kind: public-dns, name: app.model-access.x.mess.systems}
+  - {kind: public-dns, name: api.tst.model-access.x.mess.systems}
+  - {kind: exception-name, name: vpn.mess.systems}
+  - {kind: exception-name, name: okta.mess.systems, invalid: true}
+  - {kind: exception-name, name: login-keycloak.mess.systems, invalid: true}
+  - {kind: exception-name, name: service-desk.mess.systems, invalid: true}
+  - {kind: product-code, name: account, invalid: true}
+  - {kind: product-code, name: cloudflare-proxy, invalid: true}
+  - {kind: product-code, name: model-access}
+  - {kind: branch, name: unregistered/topic, invalid: true}
+  - {kind: mail-domain, name: updates.mess.systems}
+  - {kind: mail-return, name: bounce.mail.mess.systems}
+  - {kind: mail-return, name: mail.mess.systems, invalid: true}
+  - {kind: mail-mx, name: mess.systems}
+  - {kind: mail-mx, name: updates.mess.systems, invalid: true}
+  - {kind: mailbox, name: billing@mail.mess.systems}
+  - {kind: mailbox, name: news@updates.mess.systems}
+  - {kind: mailbox, name: billing@mess.systems}
+  - {kind: secrets-mount, name: model-access/}
+  - {kind: secrets-mount, name: unknown/, invalid: true}
+  - {kind: secrets-mount, name: transit/}
+  - {kind: secrets-mount, name: database-unregistered/, invalid: true}
+  - {kind: internal-dns, name: service-desk.biz.corp.svc.mess.systems, invalid: true}
+  - {kind: internal-dns, name: sso.iam.shared.svc.mess.systems}
+  - {kind: product-code, name: netbird-proxy, invalid: true}
+  - {kind: public-dns, name: login-okta.mess.systems, registered: true, invalid: true}
+  - {kind: go-target, name: {owner: role-docs, reason: Publish docs, target: 'https://docs.example/'}, approved: ['https://docs.example/'], invalid: true}
+  - {kind: go-target, name: {owner: role-docs, reason: Publish docs, target: 'https://docs.example/', external: true}, approved: ['https://docs.example/']}
+  - {kind: go-target, name: {owner: role-docs, reason: Publish docs, target: 'http://docs.example/', external: true}, invalid: true}
+  - {kind: internal-dns, name: ci-runner.build.platform.prd.svc.mess.systems}
+  - {kind: internal-dns, name: store-worker.records.dq4w9np.x.prd.svc.mess.systems}
+  - {kind: internal-dns, name: store-unknown.records.x.prd.svc.mess.systems, invalid: true}
+  - {kind: product-secret, name: model-access/billing/payment/prd/provider-example}
+  - {kind: product-secret, name: x/records/store/c01/prd/clients}
+  - {kind: product-secret, name: x/records/store/c99/prd/clients, invalid: true}
+  - {kind: product-secret, name: model-access/serving/payment/prd/clients, invalid: true}
+  - {kind: product-secret, name: model-access/billing/payment/clients, invalid: true}
+  - {kind: internal-dns, name: go.svc.mess.systems}
+  - {kind: internal-dns, name: wiki.svc.mess.systems, invalid: true}
+  - {kind: public-dns, name: go.svc.mess.systems, invalid: true}
+  - {kind: go-link, name: 'https://go.svc.mess.systems/help+'}
+  - {kind: go-link, name: 'https://go.svc.mess.systems/help++', invalid: true}
+  - {kind: go-link, name: 'https://go.svc.mess.systems/help?url=other', invalid: true}
+  - {kind: go-link, name: 'http://go.svc.mess.systems/help', invalid: true}
+  - {kind: go-link, name: go/help, invalid: true}
+  - {kind: go-target, name: {owner: role-docs, target: 'https://wiki.collab.corp.svc.mess.systems/'}, invalid: true}
+  - {kind: go-target, name: {reason: Publish docs, target: 'https://wiki.collab.corp.svc.mess.systems/'}, invalid: true}
+  - {kind: go-target, name: {reason: Publish docs, owner: role-docs, target: 'https://go.svc.mess.systems/help'}, invalid: true}
+  - {kind: go-target, name: {reason: Publish docs, owner: role-docs, target: 'https://short.example/x', external: true}, invalid: true}

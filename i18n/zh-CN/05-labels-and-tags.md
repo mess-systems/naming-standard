@@ -1,6 +1,6 @@
 [English](../../05-labels-and-tags.md) | [Русский](../ru/05-labels-and-tags.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.1 版本的译文。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2（源提交 `e2604d8`） 版本的译文。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 标签与标记：成本标签、CI 运行器标签、Kubernetes、云、议题标签
 
@@ -30,6 +30,7 @@
 | `capability` | capability 代码 | [01 第 4.3 节](01-naming-conventions.md) |
 | `product` | 安装代码 | 目录 |
 | `env` | `prd stg tst dev` | [01 第 4.4 节](01-naming-conventions.md) |
+| `support-queue` | 可选路由标签，不授予权限 | `catalog/products.yaml` → `support_queue` |
 | `owner` | 组 ID，从不是个人 | [04 第 5 节](04-identity-conventions.md) |
 | `data-class` | `public internal confidential restricted` | [01 第 2 节](01-naming-conventions.md) |
 | `cost-center` | 目录代码，例如 `cc-platform` | 见第 2 节 |

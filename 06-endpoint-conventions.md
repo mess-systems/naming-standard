@@ -71,6 +71,7 @@ As labels and tags these keys use the hyphenated form of [05](05-labels-and-tags
 
 - Endpoints get **no static records** in the service zone (`*.svc.mess.systems`, [01 section 3](01-naming-conventions.md#3-dns-two-grammars-nothing-else)). The name lives in the catalog and the device management tool. It MAY appear in dynamic DNS or mDNS on a local segment. A name such as `std-lt-a1b2c3.corp.mess.systems` is a grammar C and is refused.
 - The name is registered in the endpoint catalog **before enrollment**, as [01 section 9](01-naming-conventions.md#9-naming-procedure) requires for every name.
+- Managed clients use the [API gateway rules](08-operations-objects.md).
 
 ## 8. BYOD
 

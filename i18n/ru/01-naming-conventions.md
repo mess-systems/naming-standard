@@ -1,6 +1,6 @@
 [English](../../01-naming-conventions.md) | **Русский** | [简体中文](../zh-CN/01-naming-conventions.md)
 
-> **Перевод.** Перевод стандарта версии v2.7, исходный коммит `018df42` с редакторской правкой ссылок. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
+> **Перевод.** Перевод стандарта версии v2.7, исходный коммит `9a6282b` с редакторской правкой ссылок. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
 
 # Соглашения об именовании mess.systems (v2)
 
@@ -68,7 +68,7 @@
 ```
 <capability>.<domain>.<plane>.svc.mess.systems                 # prod
 <capability>.<domain>.<plane>.<env>.svc.mess.systems           # dev|tst|stg
-<surface>.<product>.svc.mess.systems                           # superseded by 07 (product contour)
+<service>[-<component>].<domain>.[<cell>.]<product>.<env>.svc.mess.systems   # 07
 ```
 
 - `svc.mess.systems` — внутренняя зона (split-horizon, внутренний УЦ + ACME). Публично не делегируется. `svc` здесь означает «зона сервисов» и не связан с Kubernetes `*.svc.cluster.local` — другой суффикс, другой резолвер.
@@ -78,27 +78,38 @@
 - Одна установка имеет ровно одно каноническое FQDN. Псевдонимы — это редиректы, а не имена.
 - **Метка никогда не является входными данными для авторизации.** Доступность и права определяются группами mesh-сети, группами IdP и политиками менеджера секретов (см. [соглашения об идентичностях](04-identity-conventions.md)). Два потребителя одной установки используют одно и то же имя и разные группы.
 
+Единственное точное внутреннее исключение в `catalog/go.yaml` задаёт HTTPS-вход `go.svc.mess.systems`. Каноническое имя сервиса — `go.collab.corp.svc.mess.systems` (возможность `go`, домен `collab`). Для других сокращённых имён разрешения нет. См. [04 §4.3](04-identity-conventions.md).
+
 ### 3.2 Грамматика B: публичная
 
 ```
-<surface>.<product-domain>            # www | app | api | docs | status | auth
-<capability>.apps.mess.systems        # ext plane on the brand domain
-<surface>.<product>.x.mess.systems    # products in the showcase sub-zone
-www.mess.systems                      # brand
+www.mess.systems                              # brand
+auth.mess.systems                             # customer sign-in
+auth.stg.x.mess.systems                       # closed pilot only
+<capability>.apps.mess.systems                # ext partner/demo portals
+x.mess.systems                                # showcase
+<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status
+<product>.x.mess.systems                      # product apex
+<surface>[.<env>].<product>.x.mess.systems    # www | app | api | docs | status
+<surface>[.<env>].<registered-domain>         # independent product domain
 ```
 
-- Публичные имена никогда не содержат плоскость, домен, окружение или вендора. Единственное исключение — непродуктивная поверхность продукта (`api.stg.<product-domain>`, см. [окружения и DNS](07-deployment-and-tenants.md#3-окружения-и-dns)).
-- У бренда ровно две публичные подзоны, третьей нет:
-  - `apps.mess.systems` несёт возможности `ext` (партнёрские и демо-порталы): `<capability>.apps.mess.systems`. Это грамматика B, где в роли продукта выступает бренд.
-  - `x.mess.systems` несёт продукты продуктового контура ([развёртывание и арендаторы](07-deployment-and-tenants.md)): домен продукта `<product>.x.mess.systems`, поверхности `<surface>.<product>.x.mess.systems`, непродуктивные поверхности `<surface>.<env>.<product>.x.mess.systems`. Продукт с собственным зарегистрированным доменом использует этот домен вместо подзоны, но не оба сразу.
-- `x` — метка подзоны, а не код продукта и не название платформы. Набор продуктов, опубликованных в `x.mess.systems`, называется **витриной**. Метка подзоны никогда не бывает кодом продукта в каталоге организации. Вымышленного продукта `x` из примеров [развёртывания и арендаторов](07-deployment-and-tenants.md#2-продукт-домен-сервис-реализация) в этом каталоге нет; там `x.mess.systems` — условный домен продукта.
-- Вершина домена продукта (`arch.x.mess.systems`) — главная поверхность продукта, как `www` для бренда.
-- Публичное имя под `mess.systems` вне грамматик A и B допускается только как зафиксированное исключение в `catalog/dns-exceptions.yaml`: имя, его каноническое имя грамматики A, причина, группа-владелец и дата пересмотра. Типичный случай — «красивое» имя управляющей плоскости, которая должна быть доступна до поднятия mesh-сети, например координатора mesh. Имя вне обеих грамматик без записи отклоняется. Исключение никогда не служит шаблоном для нового имени.
+- Подзона `apps` предназначена для зарегистрированных внешних порталов, `x` для витрины. На X `www` открывает витрину, `api` обслуживает её каталог, `docs` и `status` служат общими разделами. Сохранить резерв `auth` из [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) и дополнительно зарезервировать `account`. Оба имени в рабочей зоне X не публикуются. Единственный issuer покупателей — `https://auth.mess.systems`.
+- При реализации [ADR-004](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-004-contours-and-publishing.md) используйте указанные ниже рабочие адреса и отдельный сертификат для каждого публичного хоста. Предложение о демо в [ADR-020](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-020-public-demo-on-cloudflare.md) не даёт исключения в DNS.
+- У каждого продукта свой API. Главная поверхность открывается в вершине домена продукта. Используйте единственный `public_domain` из `catalog/products.yaml` на X либо на отдельном зарегистрированном домене. На X коды продуктов не могут совпадать с именами поверхностей, кодами возможностей, кодами и алиасами окружений, `apps` и `x`.
+- В рабочей среде метку окружения опускают. В остальных используют только короткие коды. Не включать в имя плоскость, внутренний домен, поставщика, направление, проект или аудиторию. Запрет `b2c`, `b2b`, `b2g`, `gov` и имён поставщиков действует и для слов через дефис, и для исключений. Списки слов и разрешённых порталов ведутся в `catalog/public-dns.yaml`. Публиковать только перечисленные для продукта поверхности.
+- В имени входа запрещены коды продуктов и сегменты. Независимые установки используют `auth` на собственном домене. См. [развёртывание и арендаторы](07-deployment-and-tenants.md).
+- Только два точных имени из `catalog/dns-exceptions.yaml` могут выходить за рамки публичных форм. Сотруднику нужны `vpn.mess.systems` и `work.mess.systems` до подключения. Указать внутреннее имя, причину, группу владельцев и дату пересмотра. Запрещено публиковать рабочие инструменты под брендом ради короткой ссылки.
 
 ```yaml
-- name: netbird.mess.systems
+- name: vpn.mess.systems
   canonical: mesh.net.shared.svc.mess.systems
-  reason: the mesh coordinator must be reachable before the mesh is up
+  reason: enrol a managed device before connecting
+  owner: role-platform-engineers
+  review: 2027-10-31
+- name: work.mess.systems
+  canonical: sso.iam.shared.svc.mess.systems
+  reason: authenticate staff before connecting and launch authorised applications
   owner: role-platform-engineers
   review: 2027-10-31
 ```
@@ -142,7 +153,8 @@ www.mess.systems                      # brand
 | `collab` | чат, вики, документы, видео | corp |
 | `comm` | почта, уведомления | corp |
 | `biz` | ERP/CRM/финансы | corp |
-| `itsm` | служба поддержки, управление изменениями | corp |
+| `itsm` | управление изменениями ИТ | corp |
+| `esm` | обращения сотрудников во все службы | corp |
 | `api` | управление API для продуктов | platform |
 | `edge` | входящий трафик (ingress) для продуктов | platform |
 | `device` | устройства сотрудников, агенты на устройствах, виртуальные рабочие столы | corp |
@@ -163,10 +175,11 @@ www.mess.systems                      # brand
 | `adlc` | `registry sandbox evals skills delivery` |
 | `ai` | `gateway inference stt tts ocr llm-traces kb docs guard assistant` |
 | `data` | `warehouse orchestrate transform ingest data-catalog bi docstore convert sql cache objects` |
-| `collab` | `chat wiki intranet video` |
+| `collab` | `chat wiki intranet video go` |
 | `comm` | `mail notify` |
-| `biz` | `crm billing` |
-| `itsm` | `service-desk change` |
+| `biz` | `crm billing customer-support` |
+| `itsm` | `change` |
+| `esm` | `service-desk` |
 | `api` | `gateway-api portal-api` |
 | `edge` | `lb` |
 | `device` | `endpoint vdi` |
@@ -201,7 +214,8 @@ www.mess.systems                      # brand
 | Корпоративное конечное устройство (ноутбук, настольный компьютер) | `<profile>-<form>-<asset-id>`, см. [06 Соглашения для конечных устройств](06-endpoint-conventions.md) | `std-lt-a1b2c3` |
 | Git-организация / репозиторий | организация `<plane>` · репозиторий `<domain>-<product>` | `eng/sdlc-gitea` |
 | Репозиторий инфраструктуры как кода, плоская организация | `<plane>-<domain>-iac` | `shared-sec-iac`, `shared-obs-iac` |
-| Репозиторий инфраструктуры как кода продукта | `<product>-<domain>-iac` | `platform-build-iac`, `shopfront-edge-iac` |
+| Продуктовый репозиторий в единой организации | `mess-systems/<product>[-<component>]` | `mess-systems/model-access` |
+| Репозиторий инфраструктуры как кода продукта | `<product>-<domain>-iac` | `platform-build-iac`, `model-access-serving-iac` |
 | Репозиторий инфраструктуры как кода, организация на плоскость | организация `<plane>` · репозиторий `<domain>-iac` | `shared/infra-iac` |
 | Общая библиотека ролей или модулей | репозиторий-владелец + `-roles` или `-modules` | `shared-infra-iac-roles` |
 | Образ контейнера | `oci.sdlc.eng.svc.mess.systems/<plane>-<domain>/<product>[-<component>]:<tag>` | `oci.sdlc.eng.svc.mess.systems/corp-ai/agentgateway:1.6.0` |
@@ -210,11 +224,12 @@ www.mess.systems                      # brand
 | S3 / бакет объектного хранилища | `<plane>-<domain>-<capability>-<env>` | `platform-data-warehouse-prd` |
 | База данных Postgres | `<plane>_<domain>_<capability>_<env>` | `eng_sdlc_git_prd` |
 | Схема Postgres / ClickHouse | как у базы данных | `platform_data_warehouse_prd` |
+| База или схема продукта | `<product>_<domain>_<service>_<env>` | `model_access_billing_payment_prd` |
 | Набор данных / витрина dbt | `<plane>.<domain>.<table>` | `platform.data.catalog_coverage` |
 | Пространство имён Kubernetes | `<product>[-<env>]`; платформенные сервисы используют возможность | `shopfront-stg`, `gitops` |
 | Рабочая нагрузка Kubernetes | `<product>-<context>-<role>` | `shopfront-api-web` |
 | Метка Kubernetes | `mess.systems/<key>=<value>` | `mess.systems/plane=platform` |
-| ID провайдера в каталоге | `<vendor>.<service>` | `acmecloud.foundation-models` |
+| ID провайдера в каталоге | `<vendor>.<service>` | `acmecloud.foundation-inference` |
 | Префикс маршрута LLM (шлюз) | `<provider-short>/<model>`; `local/` = корпоративный инференс | `acmecloud/large-chat` |
 | Цель MCP (шлюз) | код возможности; провайдеры `<vendor>-<service>` | `convert`, `acmesearch-web` |
 | OTel `service.name`, Prometheus `job`, Loki `service_name` | форма приложения | `corp-ai-agentgateway` |
@@ -223,7 +238,7 @@ www.mess.systems                      # brand
 | Группа инвентаря Ansible | `<plane>_<domain>` и `<application>` | `corp_ai`, `corp_ai_agentgateway` |
 | Имя ресурса OpenTofu | `<application>_<env>` | `corp_ai_agentgateway_prd` |
 | Сертификат (внутренний) | `*.<domain>.<plane>.svc.mess.systems` на каждую пару «домен-плоскость» | `*.ai.corp.svc.mess.systems` |
-| Системный отправитель почты | `<capability>@mess.systems` | `alerts@mess.systems` |
+| Служебная почта | `catalog/mail.yaml` | `billing@mail.mess.systems` |
 
 Репозитории инфраструктуры как кода: инструмент (`ansible`, `opentofu`, `terraform`) и площадка (`dc1`, `cld`, название облака) никогда не входят в имя репозитория. Они становятся папками внутри (`stacks/<site>/…`, `roles/`, `modules/`); инструмент уже записан в метке `managed-by` ([развёртывание и арендаторы](07-deployment-and-tenants.md#7-метки-управления)). Один репозиторий обслуживает одну пару плоскости и домена: две системы разных доменов на одной машине получают два репозитория, а общая машина описывается в инвентаре. Суффикс `-iac` зарезервирован за кодом инфраструктуры.
 
@@ -247,10 +262,13 @@ www.mess.systems                      # brand
 
 У одной установки один базовый URL: `https://<fqdn>`. Мультиарендность на основе путей (`/admin`, `/ui`) — дело продукта; в FQDN она не отражается. Редиректы со старых имён допускаются на 90 дней и вносятся в таблицу миграции, после чего удаляются.
 
+Сохраняйте адреса API до перехода клиентов. Редирект не переносит issuer, passkeys или настройки SDK.
+
 ## 7. TLS
 
 - Внутренний: [ACME](https://www.rfc-editor.org/rfc/rfc8555) через `pki.iam.shared`. По умолчанию сертификат выпускается на каждое имя (например, ingress-прокси с TLS по требованию). Заранее выпущенные wildcard-сертификаты — только для конечных точек, которые не умеют ACME: по одному на пару `<domain>.<plane>`, с учётом в реестре сертификатов развёртывания (пример см. в шаге [«Сертификаты»](02-worked-example.md#6-сертификаты) разобранного примера).
-- Публичный: публичный УЦ через DNS-01 на домене продукта. Один wildcard на домен продукта.
+- Для каждого публичного хоста выпускайте отдельный сертификат через DNS-01 с собственным ключом. Это ограничивает последствия утечки ключа одним хостом. Общий wildcard для X и продуктов запрещён. При полном делегировании зоны [Cloudflare Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/) покрывает только вершину и первый уровень, включая `x.mess.systems`, но не `api.x.mess.systems`.
+- Перед выпуском сертификатов входа проверьте пересекающиеся wildcard и права продления.
 - Имена в SAN — всегда каноническое FQDN плюс перечисленные редиректы, но никогда не унаследованные имена.
 
 ## 8. Провайдеры и исходящий трафик
@@ -291,7 +309,7 @@ www.mess.systems                      # brand
 | уточнение владельца, области или окружения в имени, или `--` как разделитель уточнения | [Правило разбора дефиса](#11-правило-разбора-дефиса) |
 | инструмент или площадка в имени репозитория инфраструктуры как кода (`ansible-roles`, `infra-onprem`) | [Формы объектов](#5-формы-объектов) |
 | два домена в одном репозитории инфраструктуры как кода | [Формы объектов](#5-формы-объектов) |
-| публичное имя под `mess.systems` вне грамматик A и B без записи в `catalog/dns-exceptions.yaml` | [Грамматика B: публичная](#32-грамматика-b-публичная) |
+| публичный веб-хост вне грамматики B без зарегистрированного исключения | [Грамматика B: публичная](#32-грамматика-b-публичная) |
 | третья публичная подзона бренда | [Грамматика B: публичная](#32-грамматика-b-публичная) |
 | код площадки не из `catalog/sites.yaml` или код площадки с городом, адресом или провайдером | [Окружения и площадки](#44-окружения-и-площадки) |
 
@@ -308,4 +326,4 @@ www.mess.systems                      # brand
 | ext / demo portal | `demo.apps.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
 | shopfront (product) / app | `app.shopfront.x.mess.systems` | `shopfront-api` | `cld-shopfront-api-prd-01` |
 
-У координатора mesh есть также публичное «красивое» имя `netbird.mess.systems`, записанное в `catalog/dns-exceptions.yaml` ([грамматика B: публичная](#32-грамматика-b-публичная)).
+У координатора mesh есть также публичное «красивое» имя `vpn.mess.systems`, записанное в `catalog/dns-exceptions.yaml` ([грамматика B: публичная](#32-грамматика-b-публичная)).

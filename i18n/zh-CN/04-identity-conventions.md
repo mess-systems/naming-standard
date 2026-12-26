@@ -1,6 +1,6 @@
 [English](../../04-identity-conventions.md) | [Русский](../ru/04-identity-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `a60b331`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 身份规范：人员、智能体、服务账号、组、角色
 
@@ -138,7 +138,30 @@
 | 对象 | 形式 | 示例 |
 |---|---|---|
 | 名称服务器组（nameserver group） | 区域中的点替换为连字符，再加站点 | `svc-mess-systems-dc1` |
-| 搜索域 | 仅 `svc.mess.systems`；不设按站点的搜索域 | `svc.mess.systems` |
+| 匹配域 | 将该后缀的查询发往内部解析器 | `svc.mess.systems` |
+
+员工从 `https://work.mess.systems` 进入，按权限显示服务台、维基和邮件磁贴。连接 `vpn.mess.systems` 前必须能够登录。`sso.iam.shared.svc.mess.systems` 和 `mesh.net.shared.svc.mess.systems` 仅供内部使用。
+
+应用磁贴是首选入口。连接前测试两个公共入口。支持的客户端使用 [NetBird 匹配域](https://docs.netbird.io/manage/dns)，移动端单独验证 VPN DNS。仅允许通过 NetBird 解析和访问短链接主机。断开隧道后，公共解析器不应返回地址，缓存地址也应无法连接。内外均不得创建 `go.mess.systems`。
+
+#### 4.3.1 员工短链接
+
+规范地址为 `https://go.svc.mess.systems/<word>`。内部 CNAME 指向 `go.collab.corp.svc.mess.systems`。浏览器和证书使用入口名称。仅通过 HTTPS 提供服务。
+
+- **选用内部 CA**，通过 ACME 自动续期，SAN 为 `go.svc.mess.systems`。在受管设备和浏览器中部署信任并测试续期，避免名称进入公共日志。
+- **备选方案**为公共 [ACME DNS-01](https://letsencrypt.org/docs/challenge-types/)，只需公开验证 TXT 记录，无需公开服务地址。DNS 权限仅限验证记录。[证书透明度日志](https://letsencrypt.org/docs/ct-logs/) 会公开名称。
+
+负责组在 `catalog/go.yaml` 登记直接 HTTPS 目标。词长 1–32 个字符，以小写英文字母开头，允许小写英文字母、数字和内部单个连字符。末尾 `+` 保留给预览。新增、修改和删除均须审核，在 Git 历史中记录作者、日期、负责组、原因及新旧目标。禁止无负责人或无变更日志的链接。
+
+- `https://go.svc.mess.systems/help` → `https://service-desk.esm.corp.svc.mess.systems/`
+- `https://go.svc.mess.systems/wiki` → `https://wiki.collab.corp.svc.mess.systems/`
+- `https://go.svc.mess.systems/help+` → 目标预览
+
+带 `+` 的页面显示确切目标、是否外部及负责组，不跳转。拒绝未知词和访问者提供的地址。外部目标必须标记 `external: true` 且完整地址须列入 `approved_external`。离开前显示目标并要求确认。禁止经其他短链接或外部缩址服务跳转。审核时及每周检查最终地址，重定向须复审，失败时通知负责人。停用确认失效或危险的链接。受限目标须先用适当权限核实。
+
+#### 4.3.2 延后试点
+
+裸地址 `go/<word>` 不属于标准。仅在试点中将 NetBird 搜索后缀 `svc.mess.systems` 与 DNS 路由分开验证。DNS 补全不会更改 TLS 主机名。在 Windows 和 macOS 测试 Chrome、Edge、Firefox，在 macOS 和 iOS 测试 Safari，在 iOS 和 Android 测试可用的移动浏览器。比较启用和禁用 [Firefox 策略](https://mozilla.github.io/policy-templates/#gotointranetsiteforsinglewordentryinaddressbar) `GoToIntranetSiteForSingleWordEntryInAddressBar` 的行为。该策略针对单个词，不能保证路径有效。分别在 VPN 连接和断开、不同安全 DNS 和仅 HTTPS 设置下测试 `go` 与 `go/help`。记录版本、搜索泄漏、解析和证书错误。出现泄漏、回退 HTTP 或信任警告时停止试点。保留磁贴和完整 HTTPS 地址。
 
 ## 5. 所有者
 
@@ -156,7 +179,7 @@
 | 流程 (flow) | `flow-<purpose>` | `flow-admin-webauthn` |
 | 身份源（联合） | `src-<vendor>` | `src-github` |
 | 员工 IdP 的 realm（或租户） | `<org>`，每个组织一个 | `mess-systems` |
-| 产品 IdP 的 realm | `<product>-<env>` | `arch-prd`、`arch-stg` |
+| 客户 realm | `customers-<env>` | `customers-prd`, `customers-stg` |
 | 智能体的 OIDC 客户端 | 智能体 ID | `agent-code-review` |
 | 人员工具（CLI 智能体、IDE）的 OIDC 客户端 | 该工具的账号 ID | `user-jdoe-cursor` |
 | 目标服务的令牌受众（audience） | 目标服务的应用 | `shared-data-postgres`、`corp-infra-kubernetes-mcp-server` |
@@ -167,6 +190,10 @@
 - 在令牌交换（[RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)）中，主体是人员，行为者（`act`）是工具或智能体的客户端，按上表命名。
 
 以产品命名的遗留 slug（`grafana`、`argocd`）改为应用形式（`shared-obs-grafana`、`eng-sdlc-argocd`）。重定向 URI 只使用规范 FQDN（见[单一基础 URL](01-naming-conventions.md#6-单一基础-url)）。
+
+即使邮箱相同，也要分开管理员工、客户和访客账号。按客户端和环境登记确切的回调地址、签发者、受众和来源。网页客户端为 `model-access-web-prd`。原生客户端的回环端口可按 [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252.html) 变化。客户令牌不得授予员工权限。
+
+仅为生产 Web 客户端登记 `https://app.model-access.x.mess.systems/oidc/callback`。运营方和合作伙伴使用独立客户端和受众。恢复账号时核实所有权，撤销会话和丢失的凭据并记录审计。转让域名前核查签发者与主体对、成对标识符的扇区和通行密钥重新注册。展示平台仅更名不影响这些项目。
 
 ## 7. 机密管理器（OpenBao / Vault）
 
@@ -237,6 +264,8 @@ RBAC 主体取自 OIDC 组声明，直接使用 `tier-*` 和 `role-*` 组，不�
 | MongoDB | `admin` | `breakglass_docstore` |
 | MongoDB | `bot` | `agent_docs_writer` |
 | Postgres | 按应用划分的用户（`my_app`） | `svc_<plane>_<domain>_<product>`；数据库 `<plane>_<domain>_<capability>_<env>` |
+
+产品角色在数据库名后加权限后缀，授权前检查冲突。 `model_access_billing_payment_prd_ro`
 
 ### 11.1 临时数据库用户
 

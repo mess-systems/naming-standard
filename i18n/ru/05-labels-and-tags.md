@@ -1,6 +1,6 @@
 [English](../../05-labels-and-tags.md) | **Русский** | [简体中文](../zh-CN/05-labels-and-tags.md)
 
-> **Перевод.** Перевод стандарта версии v2.1. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
+> **Перевод.** Перевод стандарта версии v2, исходный коммит `e2604d8`. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
 
 # Метки и теги: теги затрат, метки CI-раннеров, Kubernetes, облако, метки задач
 
@@ -30,6 +30,7 @@
 | `capability` | коды capability | [01, раздел 4.3](01-naming-conventions.md) |
 | `product` | код установки | каталог |
 | `env` | `prd stg tst dev` | [01, раздел 4.4](01-naming-conventions.md) |
+| `support-queue` | необязательная метка маршрутизации без прав доступа | `catalog/products.yaml` → `support_queue` |
 | `owner` | ID группы, никогда не человек | [04, раздел 5](04-identity-conventions.md) |
 | `data-class` | `public internal confidential restricted` | [01, раздел 2](01-naming-conventions.md) |
 | `cost-center` | код из каталога, например `cc-platform` | раздел 2 |

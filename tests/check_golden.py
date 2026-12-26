@@ -15,27 +15,18 @@ env_cat = yaml.safe_load(open(f"{ROOT}/catalog/environments.yaml"))
 classes = env_cat["classes"]
 cells = yaml.safe_load(open(f"{ROOT}/catalog/deployment.yaml"))["cells"]
 validator = Draft202012Validator(schema)
-ALIASES = {v["dns_alias"]: k for k, v in envs.items() if "dns_alias" in v}
+ALIASES = {v["reserved_alias"] for v in envs.values() if "reserved_alias" in v}
 # Words that read as an env in a name even if not a code (07 section 12.10).
 ENV_WORDS = set(envs) | set(ALIASES) | set(classes) | {"prod", "production", "stage", "staging", "test", "dev", "development", "sandbox"}
 
 
 def env_code_errors(m):
-    """One object, one env code: every env-like token in names must be the object's env code.
-    The DNS alias of that env is allowed only under keys starting with public-dns."""
+    """Use one short environment code, including in public DNS."""
     errs = []
     for key, name in m.get("names", {}).items():
-        for tok in [t for t in name.replace("_", "-").replace(".", "-").replace("/", "-").split("-") if t in ENV_WORDS]:
-            if tok == m["env"]:
-                continue
-            if key.startswith("public-dns") and ALIASES.get(tok) == m["env"]:
-                continue
-            errs.append(f"names.{key}: env token '{tok}' differs from env '{m['env']}'")
-        if key.startswith("public-dns"):
-            toks = set(name.split("."))
-            alias = envs[m["env"]].get("dns_alias")
-            if alias and m["env"] in toks and alias in toks:
-                errs.append(f"names.{key}: code and alias mixed")
+        for token in name.replace("_", "-").replace(".", "-").replace("/", "-").split("-"):
+            if token in ENV_WORDS and token != m["env"]:
+                errs.append(f"names.{key}: unexpected environment {token}")
     return errs
 
 
@@ -66,7 +57,9 @@ for path in sorted(glob.glob(f"{ROOT}/tests/golden/*.yaml")):
         doms = products.get(m["product"], {}).get("domains", {})
         if m["service"] not in doms.get(m["domain"], []):
             errors.append("service not in catalog for this product and domain")
-        if "cell" in m and m["cell"] not in cells:
+        if "component" in m and m["component"] not in products.get(m["product"], {}).get("components", {}).get(m["service"], []):
+            errors.append("component not registered for this service")
+        if "cell" in m and cells.get(m["cell"], {}).get("product") != m["product"]:
             errors.append("cell not in catalog")
         if m.get("tenant-scope") == "dedicated" and m.get("cell") != "d" + m["tenant-entity"][3:]:
             errors.append("dedicated cell must be d<legal-entity key>")

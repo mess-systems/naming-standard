@@ -134,7 +134,30 @@ Addresses, subnets and VLAN numbers never go into a mesh name; they live in the 
 | Object | Form | Example |
 |---|---|---|
 | Nameserver group | the zone with dots replaced by hyphens, then the site | `svc-mess-systems-dc1` |
-| Search domain | only `svc.mess.systems`; no per-site search domains | `svc.mess.systems` |
+| Match domain | route the private suffix to internal resolvers | `svc.mess.systems` |
+
+Staff start at `https://work.mess.systems`. Show authorised tiles for the service desk, wiki and mail. The sign-in page must work before `vpn.mess.systems` connects. Keep `sso.iam.shared.svc.mess.systems` and `mesh.net.shared.svc.mess.systems` private.
+
+The tiles are the primary route. Test both bootstrap hosts before connecting. Use [NetBird Match Domains](https://docs.netbird.io/manage/dns) on supported clients. On mobile verify VPN DNS separately. Resolve and access the short-link host only through NetBird. With the tunnel down, verify that the public resolver gives no address and cached addresses cannot connect. Never use `go.mess.systems`.
+
+#### 4.3.1 Staff links
+
+Use `https://go.svc.mess.systems/<word>`. The private CNAME points to `go.collab.corp.svc.mess.systems`. Keep the entry name in the browser and certificate. Serve HTTPS only.
+
+- **Selected certificate** — use the internal CA with automated ACME renewal and SAN `go.svc.mess.systems`. Distribute trust to managed devices and browsers and test renewal. This keeps the name out of public logs.
+- **Alternative** — public [ACME DNS-01](https://letsencrypt.org/docs/challenge-types/) needs only a public challenge TXT record and no public service address. Restrict DNS permissions to the challenge. Public [Certificate Transparency](https://letsencrypt.org/docs/ct-logs/) logs expose the name.
+
+The owning group registers a direct HTTPS destination in `catalog/go.yaml`. Use 1–32 lowercase ASCII letters, digits or single internal hyphens, starting with a letter. Reserve trailing `+` for inspection. Require reviewed Git history for every creation, edit and removal, recording author, date, group, reason and old/new destination. Reject links without an owner or change log.
+
+- `https://go.svc.mess.systems/help` → `https://service-desk.esm.corp.svc.mess.systems/`
+- `https://go.svc.mess.systems/wiki` → `https://wiki.collab.corp.svc.mess.systems/`
+- `https://go.svc.mess.systems/help+` → destination preview
+
+The `+` page shows the exact destination, external status and owner without redirecting. Reject unknown words and caller-supplied destinations. External URLs need both `external: true` and exact approval in `approved_external`. Show the destination and require confirmation before leaving. Never chain through another short link or external shortener. Check final URLs at review and weekly, flag redirects for review and notify owners of failures. Disable confirmed dead or unsafe links. Check restricted targets with authorised access before declaring them dead.
+
+#### 4.3.2 Deferred pilot
+
+Bare `go/<word>` is outside the standard. Only in a pilot test the NetBird search suffix `svc.mess.systems` separately from DNS routing. DNS expansion does not change the TLS hostname. Test Chrome, Edge and Firefox on Windows and macOS, Safari on macOS and iOS, and available mobile browsers on iOS and Android. Compare [Firefox policy](https://mozilla.github.io/policy-templates/#gotointranetsiteforsinglewordentryinaddressbar) `GoToIntranetSiteForSingleWordEntryInAddressBar` on and off. It covers single words and gives no guarantee for paths. Test `go` and `go/help` with and without VPN, secure DNS and HTTPS-only mode. Record versions, search leakage, resolution and certificate errors. Stop on leakage, HTTP fallback or trust warnings. Keep the tiles and full HTTPS URL available.
 
 ## 5. Owners
 
@@ -152,7 +175,7 @@ Addresses, subnets and VLAN numbers never go into a mesh name; they live in the 
 | Flow | `flow-<purpose>` | `flow-admin-webauthn` |
 | Source (federation) | `src-<vendor>` | `src-github` |
 | Realm (or tenant) of the staff IdP | `<org>`, one per organisation | `mess-systems` |
-| Realm of a product IdP | `<product>-<env>` | `arch-prd`, `arch-stg` |
+| Customer realm | `customers-<env>` | `customers-prd`, `customers-stg` |
 | OIDC client of an agent | the agent ID | `agent-code-review` |
 | OIDC client of a human's tool (CLI agent, IDE) | the tool's account ID | `user-jdoe-cursor` |
 | Token audience of a target service | the application of the target service | `shared-data-postgres`, `corp-infra-kubernetes-mcp-server` |
@@ -163,6 +186,10 @@ Object kinds follow common IdPs (Keycloak, Entra ID, Okta, …); map them to you
 - In a token exchange ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)) the subject is the human and the actor (`act`) is the client of the tool or the agent, named as in the table above.
 
 Legacy slugs named after the product (`grafana`, `argocd`) move to the application form (`shared-obs-grafana`, `eng-sdlc-argocd`). Redirect URIs use canonical FQDNs only (see [single base URL](01-naming-conventions.md#6-single-base-url)).
+
+Keep staff, customer and guest accounts separate even for identical email addresses. Register exact callback URLs, issuer, audience and origins per client and environment. Use `model-access-web-prd` for the web client. Native loopback clients may vary the port under [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252.html). Never grant staff access from a customer token.
+
+Register `https://app.model-access.x.mess.systems/oidc/callback` for the production web client only. Give operators and partners separate clients and audiences. Verify ownership on recovery, revoke sessions and lost credentials, and audit the change. Before transferring a domain, inventory issuer/subject pairs, pairwise client sectors and passkey re-enrolment. A showcase rebrand alone changes none of these.
 
 ## 7. Secrets manager (OpenBao / Vault)
 
@@ -233,6 +260,8 @@ Form: `<plane>_<domain>_<capability>_<access>` for capability-owned roles (`ro |
 | MongoDB | `admin` | `breakglass_docstore` |
 | MongoDB | `bot` | `agent_docs_writer` |
 | Postgres | per-app users (`my_app`) | `svc_<plane>_<domain>_<product>`; database `<plane>_<domain>_<capability>_<env>` |
+
+Product roles use the database name with a privilege suffix. Check for collisions before granting access. `model_access_billing_payment_prd_ro`
 
 ### 11.1 Temporary database users
 

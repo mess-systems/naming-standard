@@ -2,7 +2,7 @@
 
 The rules for the **product contour**: the cloud-native products that mess.systems builds, runs and sells, how they are deployed across providers, regions and cells, and how tenants are identified. All examples use the fictional company mess.systems and its fictional **product X** (`x`), a simple records application with login, subscription, an admin console, an API with webhooks and payments.
 
-Product X (`x`) is fictional. Its domain `x.mess.systems` is a placeholder for a product domain in [grammar B](01-naming-conventions.md#32-grammar-b-public), not the real product sub-zone `x.mess.systems` of mess.systems. In the examples, `api.x.mess.systems` and `api.stg.x.mess.systems` are the surface `api` of the fictional product `x` (`<surface>.<product-domain>`), not a product with the code `api` in the product sub-zone. In the real sub-zone the same surface of a product `arch` is `api.arch.x.mess.systems`. The code `x` exists only in the examples, the example catalog and the golden tests; an organisation's own catalog does not contain it.
+The fictional records product `x` uses `x.example` in deployment fixtures. Reserve `x.mess.systems` for the publishing platform. Its internal shared services retain the product code `platform`.
 
 This part was shaped by an external review of the standard; thanks to the reviewer.
 
@@ -68,8 +68,8 @@ Product X, full service list:
 Internal names in the product contour:
 
 ```
-<service>.<domain>.<product>.<env>.svc.mess.systems            # product-wide
-<service>.<domain>.<cell>.<product>.<env>.svc.mess.systems     # cell-bound
+<service>[-<component>].<domain>.<product>.<env>.svc.mess.systems            # product-wide
+<service>[-<component>].<domain>.<cell>.<product>.<env>.svc.mess.systems     # cell-bound
 ```
 
 - `store.records.x.prd.svc.mess.systems`, `store.records.c01.x.prd.svc.mess.systems`, `login.access.x.stg.svc.mess.systems`.
@@ -86,7 +86,22 @@ app.<product-domain>, docs.<product-domain>, status.<product-domain>
 
 mess.systems publishes its products in the sub-zone `x.mess.systems` ([grammar B](01-naming-conventions.md#32-grammar-b-public)): the product domain is `<product>.x.mess.systems`. A product with its own registered domain uses that domain instead of the sub-zone, never both.
 
-For product X with the placeholder domain `x.mess.systems`: `api.x.mess.systems`, `app.x.mess.systems`, `api.stg.x.mess.systems`. Public names never carry domain, service, cell, region, provider or tenant. Routing a request to a cell is the job of the routing layer, not of the public name.
+Use `api.x.mess.systems` only for the showcase and catalog. The model gateway is a product with its own API at `api.model-access.x.mess.systems`. Its internal gateway follows grammar A. Keep service, cell, region, provider and tenant out of public names. In `catalog/products.yaml`, optional `direction`, `projects` and `segments` support portfolio reporting. Reorganising the portfolio must preserve addresses.
+
+A regional API requires an explicit contract, separate registration and a region code distinct from every environment. Validate standalone and customer domains against a verified ownership register. The included web validator covers the brand zone only.
+
+### 3.1 Sign-in and tenants
+
+- Route all products through `https://auth.mess.systems`. This exact issuer must match [OIDC Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html) metadata and the ID token's `iss`. Freeze issuer and RP ID before enrolment. A redirect cannot preserve the [identity pair](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) (`iss`, `sub`) or transfer passkeys to a new RP ID.
+- Use [WebAuthn](https://www.w3.org/TR/webauthn-3/) RP ID `auth.mess.systems` and verify the exact HTTPS origin. Products redirect to sign in. A broader `x.mess.systems` would let sibling product origins request credentials scoped to that parent.
+- Use `https://auth.stg.x.mess.systems` as the staging issuer with RP ID `auth.stg.x.mess.systems`. Only this pilot has a public test issuer. Isolate clients, keys, cookies and sessions. Reject tokens from other environments.
+
+Set an expiry for each demo and pilot. Use synthetic data, per-host keys and isolated test identities. Demos use no customer issuer. At expiry revoke tokens and certificates, remove DNS and erase data. Untrusted builds run only in disposable isolated CI with no published host, certificate, issuer or live data. Destroy them after the job.
+
+The pilot is closed. Require separate test accounts, payment credentials and mail sinks. Do not serve untrusted previews here. Open question before external testing: whether to register separate sites for testing and untrusted content.
+- Each platform and product host sets its own `__Host-` session cookie with `Secure`, `HttpOnly`, `Path=/` and no `Domain`. Establish local sessions via OIDC. Require CSRF tokens and validate origins on state-changing browser requests. SameSite alone cannot isolate sibling hosts.
+- For B2B, register the organisation as a tenant. Home realm discovery maps a verified email domain to its configured IdP (Keycloak, Okta or Microsoft Entra ID). For ambiguous domains ask for the organisation. Verify membership after authentication. Domain selection grants no access. Clients keep the platform issuer.
+- Assign individuals an opaque account ID without a fictitious organisation. Keep segments and regions out of hostnames. Decide on dedicated hosting, keys and issuer from law, contracts and operational independence, including for B2G. Select the permitted deployment before collecting email. Do not fail over into a prohibited region.
 
 ## 4. Deployment keys
 
@@ -189,7 +204,7 @@ The vocabulary and the rules of this part are also data in the repository:
 | Path | Content |
 |---|---|
 | `schema/resource-metadata.schema.json` | JSON Schema for the metadata of a product-contour resource |
-| `catalog/*.yaml` | Vocabulary: contours, environments, providers, jurisdictions, regions, cells, environment classes and DNS aliases, product X domains and services, label classes, sites, public DNS exceptions |
+| `catalog/*.yaml` | Vocabulary: contours, environments, providers, jurisdictions, regions, cells, environment classes and reserved spellings, product X domains and services, label classes, sites, public DNS exceptions |
 | `tests/golden/*.yaml` | Golden examples: metadata and the names it must produce, including the one object, one env code check |
 | `tests/check_golden.py` | Test that validates the golden examples against the schema and the catalog |
 | `tests/names/*.yaml` | Name examples, valid and invalid, for the forms of the corporate contour and the operations objects |
@@ -205,13 +220,13 @@ CI runs the test on every pull request. The data files are examples for the fict
 | pooled tenant key, customer name or brand in any name | [Tenants](#5-tenants) |
 | implementation (`postgresql`, `keycloak`) as a service code | [Product, domain, service, implementation](#2-product-domain-service-implementation) |
 | product-contour internal name without env | [Environments and DNS](#3-environments-and-dns) |
-| env, cell or domain in a public customer name other than the `stg` surface | [Environments and DNS](#3-environments-and-dns) |
+| cell, internal domain or unregistered environment in a public name | [Environments and DNS](#3-environments-and-dns) |
 | product code equal to `shared`, `corp`, `eng` or `ext` | [Two contours](#1-two-contours) |
 | production and non-production workloads in one trust domain | [SPIFFE](#9-spiffe) |
 | resource without `residency` in the product contour | [Governance labels](#7-governance-labels) |
 | real provider name as a provider code | [Deployment keys](#4-deployment-keys) |
 | class code on a resource that serves one env | [Environment class](#121-environment-class) |
-| env DNS alias outside public DNS, or alias and code mixed in public names | [DNS alias of an env](#122-dns-alias-of-an-env) |
+| environment alias in any name | [DNS alias of an env](#122-dns-alias-of-an-env) |
 | cluster named `-prd` that runs non-production pools | [Clusters and node pools](#123-clusters-and-node-pools) |
 | two different env codes in the names of one object | [One object, one env code](#1210-one-object-one-env-code) |
 | external token without `owner`, `consumer` or `expires` | [Access tokens](#129-access-tokens-issued-by-external-systems) |
@@ -236,15 +251,7 @@ Some resources serve several environments at once: a cloud project, a node pool,
 
 ### 12.2 DNS alias of an env
 
-Public names may use a readable alias of an env code, registered once per organisation in `catalog/environments.yaml` (key `dns_alias`).
-
-| Env | Code everywhere | Optional DNS alias |
-|---|---|---|
-| staging | `stg` | `stage` |
-| test | `tst` | `test` |
-
-- The alias is allowed only in public DNS names: `api.stage.x.mess.systems`. Every other name (namespace, GitOps application, identity, group, secret path, bucket, state key) uses the code.
-- One organisation, one choice: either the code or the alias in all public names, never both.
+Use the codes in `catalog/environments.yaml` everywhere. The spellings `stage` and `test` are reserved and rejected even in public DNS.
 
 ### 12.3 Clusters and node pools
 
@@ -264,6 +271,7 @@ A service lives in the product `platform` when the product cannot run in its own
 | Service | Contour | Name |
 |---|---|---|
 | IdP of product X operators | product | `login.access.platform.prd.svc.mess.systems` |
+| Customer IdP | product | `customer-login.access.platform.prd.svc.mess.systems` |
 | Mesh coordinator for product cells | product | `mesh.net.platform.prd.svc.mess.systems` |
 | Staff SSO | corp | `sso.iam.shared.svc.mess.systems` (unchanged) |
 
@@ -324,4 +332,4 @@ Example: `forge-x-agent-infra-rw`. Required metadata: `owner`, `consumer`, `expi
 
 ### 12.10 One object, one env code
 
-All names of one object carry the same env code: the namespace, the GitOps application, the identity, the secret path and the bucket of a `stg` deployment all say `stg`. The DNS alias is allowed only in public DNS. The golden test `invalid-mixed-env-codes.yaml` and `invalid-alias-outside-dns.yaml` check this; a resource lists its concrete names in metadata `names`.
+All names of one object use the same environment code. Include public DNS in the check of `names`.
