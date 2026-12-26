@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   stage1:
-    # Pin @<commit-sha> once mess-systems/devsecops-pipeline is published.
-    uses: mess-systems/devsecops-pipeline/.github/workflows/devsecops-stage1.yml@main
+    uses: mess-systems/devsecops-pipeline/.github/workflows/devsecops-stage1.yml@f3876acc26f07da9a4b3023ddab1a08c6d67d239
     with:
+      pipeline_ref: f3876acc26f07da9a4b3023ddab1a08c6d67d239
       policy_path: .devsecops/policy.yaml
-      betterleaks_mode: fs
+      betterleaks_mode: git

@@ -20,6 +20,9 @@ tools:
     enabled: true
     block_at: high
     warn_at: low
+    # Ignore Trivy license notices only for the repository's own top-level
+    # LICENSE/COPYING/NOTICE files (never subdirectories or dependencies).
+    ignore_repo_license_files: true
 
 # Add justified exceptions with mandatory id, tool, rule_id, reason, and expires (YYYY-MM-DD).
 # Expired exceptions fail the gate.
