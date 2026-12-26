@@ -1,6 +1,6 @@
 # 07. 部署与租户
 
-> 译文仅供参考；规范文本为[英文版](../../07-deployment-and-tenants.md)。本文为标准 v2.7 版本的译文，源提交 `83295c7`。
+> 译文仅供参考；规范文本为[英文版](../../07-deployment-and-tenants.md)。本文为标准 v2.7 版本的译文，源提交 `e2604d8`。
 
 **产品轮廓**的规则：mess.systems 开发、运营和销售的云原生产品，它们如何在提供商、区域和单元（cell）之间部署，以及如何标识租户。所有示例均使用虚构公司 mess.systems 及其虚构的**产品 X**（`x`）：一个简单的记录应用，包含登录、订阅、管理控制台、带 webhook 的 API 和支付。
 
@@ -70,8 +70,8 @@ mess.systems 有两个轮廓。它们共享字符规则、“名称从不授权�
 产品轮廓的内部名称：
 
 ```
-<service>.<domain>.<product>.<env>.svc.mess.systems            # product-wide
-<service>.<domain>.<cell>.<product>.<env>.svc.mess.systems     # cell-bound
+<service>[-<component>].<domain>.<product>.<env>.svc.mess.systems            # product-wide
+<service>[-<component>].<domain>.<cell>.<product>.<env>.svc.mess.systems     # cell-bound
 ```
 
 - `store.records.x.prd.svc.mess.systems`、`store.records.c01.x.prd.svc.mess.systems`、`login.access.x.stg.svc.mess.systems`。
@@ -88,16 +88,22 @@ app.<product-domain>, docs.<product-domain>, status.<product-domain>
 
 mess.systems 在子区域 `x.mess.systems` 中发布其产品（[语法 B](01-naming-conventions.md#32-语法-b公共)）：产品域名为 `<product>.x.mess.systems`。拥有自己注册域名的产品使用该域名代替子区域，绝不同时使用两者。
 
-`api.x.mess.systems` 仅服务于展示页和目录。模型网关是独立产品，API 位于 `api.models.x.mess.systems`。其内部网关按语法 A 命名。公共名称不得包含服务、单元、区域、供应商或租户。`catalog/products.yaml` 中的可选字段 `direction`、`projects` 和 `segments` 用于产品组合统计。业务重组应保持地址不变。
+`api.x.mess.systems` 仅服务于展示页和目录。模型网关是独立产品，API 位于 `api.model-access.x.mess.systems`。其内部网关按语法 A 命名。公共名称不得包含服务、单元、区域、供应商或租户。`catalog/products.yaml` 中的可选字段 `direction`、`projects` 和 `segments` 用于产品组合统计。业务重组应保持地址不变。
+
+区域 API 须有明确合同、单独登记且区域代码不能与环境重名。独立域名及客户域名需核对已验证的所有权登记。内置 Web 检查仅覆盖品牌域。
 
 ### 3.1 登录与租户
 
-- 所有产品通过 `https://auth.x.mess.systems` 登录。此签发者必须与 [OIDC Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html) 元数据中的 issuer 及 ID 令牌的 `iss` 完全一致。注册前固定 issuer 和 RP ID。重定向无法保留[身份标识对](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)（`iss`, `sub`），也无法将通行密钥转移到新 RP ID。
-- [WebAuthn](https://www.w3.org/TR/webauthn-3/) 使用 RP ID `auth.x.mess.systems` 并严格验证 HTTPS 来源。产品重定向到登录页。若使用 `x.mess.systems`，同级产品也能请求该父域的凭据。
-- 预发布环境使用 issuer `https://auth.stg.x.mess.systems` 和 RP ID `auth.stg.x.mess.systems`。对 `catalog/environments.yaml` 中各环境应用同一规则。隔离客户端、密钥、Cookie 和会话。拒绝其他环境的令牌。
+- 所有产品通过 `https://auth.mess.systems` 登录。此签发者必须与 [OIDC Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html) 元数据中的 issuer 及 ID 令牌的 `iss` 完全一致。注册前固定 issuer 和 RP ID。重定向无法保留[身份标识对](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)（`iss`, `sub`），也无法将通行密钥转移到新 RP ID。
+- [WebAuthn](https://www.w3.org/TR/webauthn-3/) 使用 RP ID `auth.mess.systems` 并严格验证 HTTPS 来源。产品重定向到登录页。若使用 `x.mess.systems`，同级产品也能请求该父域的凭据。
+- 预发布环境使用 issuer `https://auth.stg.x.mess.systems` 和 RP ID `auth.stg.x.mess.systems`。仅此试点可用公共测试签发者。隔离客户端、密钥、Cookie 和会话。拒绝其他环境的令牌。
+
+演示和试点须设截止日期，使用合成数据、独立主机密钥和测试身份。演示不使用客户签发者。到期撤销令牌与证书，清除 DNS 和数据。未受信任的构建仅在一次性隔离 CI 中运行，无公共主机、证书、签发者或真实数据，任务结束后销毁。
+
+试点仅限内部。测试账号、支付凭据和邮件接收器必须独立。此处禁止发布不受信任的预览。是否为测试和不受信任内容分别注册域名，留待外部测试前决定。
 - 每个平台和产品主机设置自己的 `__Host-` 会话 Cookie，指定 `Secure`、`HttpOnly`、`Path=/`，省略 `Domain`。通过 OIDC 建立本地会话。修改状态的浏览器请求必须验证 CSRF 令牌和来源。仅靠 SameSite 无法隔离同级主机。
 - B2B 组织作为租户注册。主领域发现根据已验证的邮件域选择配置的 IdP（Keycloak、Okta 或 Microsoft Entra ID）。域名有歧义时要求选择组织。登录后验证成员资格。域名选择不授予权限。客户端继续使用平台的 issuer。
-- 每个 B2G、主权或隔离部署使用独立注册域名和 issuer，例如 `https://auth.agency.example`，并使用对应的本地 RP ID。品牌下禁止使用 `gov` 标签。
+- 为个人分配不透明的账号 ID，无需虚构组织。主机名不含客群或地区。根据法律、合同和自主运营要求决定是否独立部署、管理密钥和签发者，B2G 也遵循此规则。在收集邮箱前选择允许的部署。故障时禁止切换到不允许的地区。
 
 ## 4. 部署键
 
@@ -200,7 +206,7 @@ mess.systems 在子区域 `x.mess.systems` 中发布其产品（[语法 B](01-na
 | 路径 | 内容 |
 |---|---|
 | `schema/resource-metadata.schema.json` | 产品轮廓资源元数据的 JSON Schema |
-| `catalog/*.yaml` | 词汇：轮廓、环境、提供商、司法辖区、区域、单元、环境类别和 DNS 别名、产品 X 的域和服务、标签类别、站点、公共 DNS 例外 |
+| `catalog/*.yaml` | 词汇：轮廓、环境、提供商、司法辖区、区域、单元、环境类别和保留拼写、产品 X 的域和服务、标签类别、站点、公共 DNS 例外 |
 | `tests/golden/*.yaml` | 黄金示例：元数据及其必须生成的名称，包括“一个对象，一个环境代码”检查 |
 | `tests/check_golden.py` | 按 schema 和目录校验黄金示例的测试 |
 | `tests/names/*.yaml` | 企业轮廓形式和运维对象的名称示例，包括有效和无效示例 |
@@ -222,7 +228,7 @@ CI 在每个 pull request 上运行该测试。数据文件是虚构产品 X 的
 | 产品轮廓资源缺少 `residency` | 第 7 节 |
 | 以真实提供商名称作为提供商代码 | 第 4 节 |
 | 只服务一个环境的资源使用类别代码 | 第 12.1 节 |
-| 环境 DNS 别名出现在公开 DNS 之外，或公开名称中混用别名和代码 | 第 12.2 节 |
+| 任何名称中出现环境别名 | 第 12.2 节 |
 | 名为 `-prd` 的集群运行非生产节点池 | 第 12.3 节 |
 | 一个对象的名称中出现两个不同的环境代码 | 第 12.10 节 |
 | 外部令牌缺少 `owner`、`consumer` 或 `expires` | 第 12.9 节 |
@@ -247,15 +253,7 @@ CI 在每个 pull request 上运行该测试。数据文件是虚构产品 X 的
 
 ### 12.2 环境的 DNS 别名
 
-公开名称可使用环境代码的可读别名，每个组织在 `catalog/environments.yaml`（键 `dns_alias`）中登记一次。
-
-| 环境 | 各处使用的代码 | 可选 DNS 别名 |
-|---|---|---|
-| staging | `stg` | `stage` |
-| test | `tst` | `test` |
-
-- 别名只允许出现在公开 DNS 名称中：`api.stage.models.x.mess.systems`。其他所有名称（namespace、GitOps 应用、身份、组、机密路径、存储桶、state 键）都使用代码。
-- 一个组织只做一种选择：所有公开名称要么用代码，要么用别名，不得混用。
+所有位置都使用 `catalog/environments.yaml` 中的代码。`stage` 和 `test` 为保留拼写，即使在公共 DNS 中也禁止使用。
 
 ### 12.3 集群与节点池
 
@@ -275,6 +273,7 @@ CI 在每个 pull request 上运行该测试。数据文件是虚构产品 X 的
 | 服务 | 轮廓 | 名称 |
 |---|---|---|
 | 产品 X 运维人员的 IdP | product | `login.access.platform.prd.svc.mess.systems` |
+| 客户 IdP | product | `customer-login.access.platform.prd.svc.mess.systems` |
 | 产品单元的网格协调器 | product | `mesh.net.platform.prd.svc.mess.systems` |
 | 员工 SSO | corp | `sso.iam.shared.svc.mess.systems`（不变） |
 
@@ -335,4 +334,4 @@ CI 在每个 pull request 上运行该测试。数据文件是虚构产品 X 的
 
 ### 12.10 一个对象，一个环境代码
 
-一个对象的所有名称使用同一个环境代码：`stg` 部署的 namespace、GitOps 应用、身份、机密路径和存储桶都写 `stg`。DNS 别名只允许出现在公开 DNS 中。golden 测试 `invalid-mixed-env-codes.yaml` 和 `invalid-alias-outside-dns.yaml` 检查这一点；资源在元数据 `names` 中列出其具体名称。
+同一对象的所有名称使用相同环境代码。检查 `names` 时包含公共 DNS。

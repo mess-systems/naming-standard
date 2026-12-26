@@ -1,6 +1,6 @@
 [English](../../02-worked-example.md) | [Русский](../ru/02-worked-example.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2 版本的译文，源提交 `83295c7`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 完整示例：迁移一个虚构组织
 
@@ -28,8 +28,14 @@ Northwind Traders 在其办公室的双节点虚拟化平台上运行约十几�
 | 公共 ext | `apps.northwind.example` | B，品牌作为产品 |
 | 品牌 | `www.northwind.example` | B |
 | 产品 | `app.shopfront.example` | B |
-| 统一登录 | `auth.x.northwind.example` | B |
-| 目录和模型 API | `api.x.northwind.example`, `api.models.x.northwind.example` | B |
+| 统一登录 | `auth.northwind.example` | B |
+| 目录和模型 API | `api.x.northwind.example`, `api.model-access.x.northwind.example` | B |
+
+客户通过 `auth.northwind.example` 登录，打开 `app.model-access.x.northwind.example/account` 或 `/billing`，在支付服务商页面付款。收据由 `billing@mail.northwind.example` 发送，回复发往 `billing@northwind.example`。
+
+Basic 月付套餐仅在核实唯一付款事件后开通。咨询时向 `support@northwind.example` 提供产品代码 `model-access`。取消续订时保留账号。
+
+新员工打开 `vpn.northwind.example`，在 `work.northwind.example` 登录。连接后，帮助磁贴和 `go/help` 均指向 `https://service-desk.esm.corp.svc.northwind.example/`。工资请求仅由财务部门处理，IT 和客户支持均不可见。
 
 ## 3. 服务：登记与编码
 
@@ -104,7 +110,7 @@ Northwind Traders 在其办公室的双节点虚拟化平台上运行约十几�
 *.sdlc.eng.svc.northwind.example
 ```
 
-每个公共主机使用单独的 DNS-01 证书和密钥，包括 `demo.apps.northwind.example`, `app.shopfront.example`, `auth.x.northwind.example`, `api.models.x.northwind.example`.
+每个公共主机使用单独的 DNS-01 证书和密钥，包括 `demo.apps.northwind.example`, `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
 
 ## 7. 迁移过程中被拒绝的名称
 

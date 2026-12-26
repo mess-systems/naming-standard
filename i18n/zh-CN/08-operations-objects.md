@@ -1,12 +1,14 @@
 [English](../../08-operations-objects.md) | [Русский](../ru/08-operations-objects.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `83295c7`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 08. 运维对象
 
 系统运行时出现的对象的形式：分支与标签、CI 作业、备份、虚拟机管理程序客户机、网关路由、DNS 记录和 PostgreSQL 对象。轴和字符沿用[命名约定](01-naming-conventions.md)；没有新的语法。
 
 ## 1. Git 分支与标签
+
+单一组织中的应用仓库使用 `mess-systems/<product>[-<component>]`。分支作者须经身份目录核对。`tests/branch-actors.yaml` 仅含测试记录。
 
 | 对象 | 形式 | 示例 |
 |---|---|---|
@@ -71,7 +73,15 @@
 
 ## 5. API 网关
 
-产品 API 背后的网关属于内部实现，按语法 A 命名。公共主机名不得包含网关。API 主版本写入路径，例如 `https://api.models.x.mess.systems/v1`。可使用文档中规定的版本请求头选择更细的修订版本。DNS 中禁止版本号。
+产品 API 背后的网关属于内部实现，按语法 A 命名。公共主机名不得包含网关。API 主版本写入路径，例如 `https://api.model-access.x.mess.systems/v1`。可使用文档中规定的版本请求头选择更细的修订版本。DNS 中禁止版本号。
+
+产品 API 使用 `https://api.model-access.x.mess.systems/v1`。个人资料和订阅分别位于 `app.model-access.x.mess.systems/account` 和 `app.model-access.x.mess.systems/billing`。支付在服务商页面完成。服务器验证支付事件并去重，浏览器返回不能激活套餐。
+
+按产品、套餐、周期和币种登记价格。记录 API 密钥 ID、环境、权限、到期和撤销。通过 `/v1/webhooks/<provider>` 接收事件，处理前验证时间和签名。发布 `<product>.<entity>.<verb>` 时附带架构版本和固定事件 ID。有限次数退避重试后送入 `<product>-<domain>-<stream>-<env>-dlq`。普通队列省略 `-dlq`。
+
+按订阅签名出站通知，重试沿用事件 ID。各环境分别映射 `basic-monthly-usd` 到供应商价格。取消续订与注销账号独立处理，删除账号前处理未结订阅并撤销密钥。
+
+为 `/mcp` 分配独立的 OAuth 资源和受众，按 [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728.html) 提供元数据。移动链接放在 `/open/` 下。旧客户端支持期间保留应用关联文件。为 `/.well-known/security.txt` 和发现记录指定负责人和更新日期。
 
 | 对象 | 形式 | 示例 |
 |---|---|---|
@@ -88,13 +98,23 @@
 |---|---|---|
 | 内部服务 | `A`/`AAAA`，或指向语法 A 规范名称的 `CNAME` | `sql.data.shared.svc.mess.systems` |
 | 主机 | `<host>.mgmt.mess.systems`：管理区域与 `svc.mess.systems` 一样是内部区域，只包含主机，站点已在主机名中 | `dc1-shared-data-postgres-prd-01.mgmt.mess.systems` |
-| 产品 | 界面指向产品代理或负载均衡器的 `CNAME` | `models.x.mess.systems` |
-| 产品通配符 | 每个产品域名一个，每个非生产环境一个：`*.<product>.x.mess.systems`、`*.<env>.<product>.x.mess.systems` | `*.models.x.mess.systems` |
-| 所有权验证（ACME、服务） | `_<purpose>.<name>` `TXT` | `_acme-challenge.models.x.mess.systems` |
+| 产品 | 界面指向产品代理或负载均衡器的 `CNAME` | `model-access.x.mess.systems` |
+| 产品通配符 | 每个产品域名一个，每个非生产环境一个：`*.<product>.x.mess.systems`、`*.<env>.<product>.x.mess.systems` | `*.model-access.x.mess.systems` |
+| 所有权验证（ACME、服务） | `_<purpose>.<name>` `TXT` | `_acme-challenge.model-access.x.mess.systems` |
 | CAA | 在品牌区域及其子区域上 | `x.mess.systems CAA 0 issue "<ca>"` |
 
 - [DNS 通配符](https://www.rfc-editor.org/rfc/rfc4592) 取决于最近的现有祖先节点，不能提供 TLS 覆盖。每个主机单独签发证书。
-- 语法 A 和 B 之外的每条公共记录都列在 `catalog/dns-exceptions.yaml` 中（[语法 B：公共](01-naming-conventions.md#32-语法-b公共)）。
+- 语法 B 之外的公共 Web 主机在 `catalog/dns-exceptions.yaml` 登记，邮件记录单独验证。
+
+### 6.1 邮件与支持
+
+`catalog/mail.yaml` 将邮箱、签名域和退信域与网页主机分开。在 MAIL FROM 域发布 SPF，在 `<selector>._domainkey.<domain>` 发布 DKIM，在 `_dmarc.<domain>` 发布 [DMARC](https://www.rfc-editor.org/rfc/rfc9989.html)。签名域与 From 对齐。收据（`billing@mail.mess.systems`，回复至 `billing@mess.systems`）和新闻（`news@updates.mess.systems`）使用独立的密钥、投诉和退信处理。
+
+客户联系 `support@mess.systems`。按产品路由到 `support_queue`，未知产品由统一服务台分派。仅当销售主体不同、合同指定渠道或产品出售时使用独立产品地址。客服人员在 `customer-support.biz.corp.svc.mess.systems` 按工单权限处理。
+
+受理员分派工单，仅指定人员能看内容。交接时记录审计并撤销原权限，测试邮件副本和导出隔离。出售产品时断开旧队列和客服组。
+
+员工使用 `help@mess.systems` 和 `service-desk.esm.corp.svc.mess.systems`。IT、人事、法务、财务和后勤队列分别授权。限制初步分派、搜索、附件、通知和导出。IT 不得查看人事及法务工单。违规举报使用独立保密渠道，不进入共享邮箱或门户。
 
 ## 7. PostgreSQL 对象
 
@@ -103,9 +123,12 @@
 | 集群，企业轮廓 | 应用：`<plane>-<domain>-<product>` | `shared-data-postgres` |
 | 集群，产品轮廓 | [环境类别](07-deployment-and-tenants.md#121-环境类别) | `x-records-store-nonprod` |
 | 数据库、模式 | [对象形式](01-naming-conventions.md#5-对象形式) | `eng_sdlc_git_prd` |
+| 产品数据库和架构 | `<product>_<domain>_<service>_<env>` | `model_access_billing_payment_prd` |
 | 角色、临时用户 | [数据库角色](04-identity-conventions.md#11-数据库角色)、[临时数据库用户](04-identity-conventions.md#111-临时数据库用户) | `eng_sdlc_git_ro`、`v_oidc_jdoe_eng_sdlc_git_ro_20261031t020000z_k7m2qa` |
 | 复制槽 | `<consumer>_<purpose>`（snake_case） | `svc_shared_infra_backup_wal` |
 | 发布、订阅 | `<database>_<purpose>` | `eng_sdlc_git_prd_cdc` |
+
+创建前将连字符转换为下划线并检查冲突。持久角色在产品数据库名称后附加 `_ro`、`_rw` 或 `_owner`。
 
 ## 8. 拒绝规则
 
@@ -116,4 +139,4 @@
 | 快照、作业或路由名称中含有主机或 IP 地址 | [备份与快照](#3-备份与快照)、[API 网关](#5-api-网关) |
 | 虚拟机 ID 或容器编号作为名称或名称的一部分 | [虚拟机管理程序客户机](#4-虚拟机管理程序客户机) |
 | 位于通配符下两级、却依赖该通配符的名称 | [DNS 记录](#6-dns-记录) |
-| 语法之外的公共 DNS 记录且未在例外登记册中登记 | [DNS 记录](#6-dns-记录) |
+| 未登记的 Web 例外 | [DNS 记录](#6-dns-记录) |

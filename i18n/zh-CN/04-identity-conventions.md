@@ -1,6 +1,6 @@
 [English](../../04-identity-conventions.md) | [Русский](../ru/04-identity-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `a60b331`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 身份规范：人员、智能体、服务账号、组、角色
 
@@ -140,6 +140,17 @@
 | 名称服务器组（nameserver group） | 区域中的点替换为连字符，再加站点 | `svc-mess-systems-dc1` |
 | 搜索域 | 仅 `svc.mess.systems`；不设按站点的搜索域 | `svc.mess.systems` |
 
+员工从 `https://work.mess.systems` 进入，按权限显示服务台、维基和邮件磁贴。连接 `vpn.mess.systems` 前必须能够登录。`sso.iam.shared.svc.mess.systems` 和 `mesh.net.shared.svc.mess.systems` 仅供内部使用。
+
+向受管设备下发 `svc.mess.systems` 作为 [NetBird 匹配域和搜索域](https://docs.netbird.io/manage/dns)。匹配域将查询交给可达的内部解析器。搜索域将 `go` 补全为 `go.svc.mess.systems`，这是 `go.collab.corp.svc.mess.systems` 的内部 DNS 别名。公开的初始连接地址不受此规则影响。不支持搜索后缀的设备使用磁贴。
+
+负责组在 `catalog/go.yaml` 登记 `go/<word>` 和确切的 HTTPS 目标。单词以字母开头，长度为 1–32 个字符，只用小写英文字母、数字和位于中间的单个连字符。内网中的 `http://go/help` 和 `http://go/wiki` 立即重定向到完整 HTTPS 地址。[公共 CA](https://cabforum.org/working-groups/server/baseline-requirements/requirements/) 无法为单标签内部名称签发证书。只接受指定主机的已登记路径。HTTP 不得收集凭据、设置 Cookie、转发查询参数或使用请求方传入的目标。外部目标必须标注 `external: true`，先跳转到可信 HTTPS 提示页，展示外部主机供确认。
+
+断开隧道时测试两个公共入口，连接后验证以下跳转。
+
+- `go/help` → `https://service-desk.esm.corp.svc.mess.systems/`
+- `go/wiki` → `https://wiki.collab.corp.svc.mess.systems/`
+
 ## 5. 所有者
 
 `owner` 元数据（见[元数据键](01-naming-conventions.md#2-十个元数据键)）始终是一个**组**，绝不是个人：`role-platform-engineers`、`role-data-engineers`、`tier-t0-superadmin`。智能体的 `operator` 是例外（是一个人）。
@@ -156,7 +167,7 @@
 | 流程 (flow) | `flow-<purpose>` | `flow-admin-webauthn` |
 | 身份源（联合） | `src-<vendor>` | `src-github` |
 | 员工 IdP 的 realm（或租户） | `<org>`，每个组织一个 | `mess-systems` |
-| 产品 IdP 的 realm | `<product>-<env>` | `arch-prd`、`arch-stg` |
+| 客户 realm | `customers-<env>` | `customers-prd`, `customers-stg` |
 | 智能体的 OIDC 客户端 | 智能体 ID | `agent-code-review` |
 | 人员工具（CLI 智能体、IDE）的 OIDC 客户端 | 该工具的账号 ID | `user-jdoe-cursor` |
 | 目标服务的令牌受众（audience） | 目标服务的应用 | `shared-data-postgres`、`corp-infra-kubernetes-mcp-server` |
@@ -167,6 +178,10 @@
 - 在令牌交换（[RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)）中，主体是人员，行为者（`act`）是工具或智能体的客户端，按上表命名。
 
 以产品命名的遗留 slug（`grafana`、`argocd`）改为应用形式（`shared-obs-grafana`、`eng-sdlc-argocd`）。重定向 URI 只使用规范 FQDN（见[单一基础 URL](01-naming-conventions.md#6-单一基础-url)）。
+
+即使邮箱相同，也要分开管理员工、客户和访客账号。按客户端和环境登记确切的回调地址、签发者、受众和来源。网页客户端为 `model-access-web-prd`。原生客户端的回环端口可按 [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252.html) 变化。客户令牌不得授予员工权限。
+
+仅为生产 Web 客户端登记 `https://app.model-access.x.mess.systems/oidc/callback`。运营方和合作伙伴使用独立客户端和受众。恢复账号时核实所有权，撤销会话和丢失的凭据并记录审计。转让域名前核查签发者与主体对、成对标识符的扇区和通行密钥重新注册。展示平台仅更名不影响这些项目。
 
 ## 7. 机密管理器（OpenBao / Vault）
 
@@ -237,6 +252,8 @@ RBAC 主体取自 OIDC 组声明，直接使用 `tier-*` 和 `role-*` 组，不�
 | MongoDB | `admin` | `breakglass_docstore` |
 | MongoDB | `bot` | `agent_docs_writer` |
 | Postgres | 按应用划分的用户（`my_app`） | `svc_<plane>_<domain>_<product>`；数据库 `<plane>_<domain>_<capability>_<env>` |
+
+产品角色在数据库名后加权限后缀，授权前检查冲突。 `model_access_billing_payment_prd_ro`
 
 ### 11.1 临时数据库用户
 

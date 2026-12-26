@@ -1,6 +1,6 @@
 [English](README.md) | [Русский](README.ru.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `83295c7`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # mess.systems 命名标准
 
@@ -35,7 +35,9 @@
 
 ## 核心思想一览
 
-- **两种 DNS 语法。** A 用于内部能力。B 将 `auth.x.mess.systems` 留给统一登录，将 `api.x.mess.systems` 留给展示平台。每个产品有自己的 API，例如 `api.models.x.mess.systems`。参见[公共名称](i18n/zh-CN/01-naming-conventions.md)。
+- **两种 DNS 语法。** A 用于内部能力。B 将 `auth.mess.systems` 留给统一登录，将 `api.x.mess.systems` 留给展示平台。每个产品有自己的 API，例如 `api.model-access.x.mess.systems`。参见[公共名称](i18n/zh-CN/01-naming-conventions.md)。
+
+- 员工从 `work.mess.systems` 登录并通过 `vpn.mess.systems` 连接。内网可使用磁贴、`go/help` 和 `go/wiki`。员工联系 `help@mess.systems`，客户联系 `support@mess.systems`。
 - **一个实例，一个名称。** 别名是有时限的重定向。
 - **名称不承载授权。** 标签用于路由和标识；访问权限来自组和策略（最小权限原则，[NIST SP 800-53 AC-6](https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06)）。
 - **处处使用同样的十个元数据键**（`plane, domain, capability, product, env, owner, tier, scope, data_class, exposure`）。DNS 编码其中四个；其余由目录、机密元数据、k8s 标签和虚拟化平台标签承载。
@@ -84,11 +86,11 @@
 ### v2.5
 
 - 产品轮廓新增关于基础设施对象的[第 12 节](i18n/zh-CN/07-deployment-and-tenants.md#12-产品的基础设施对象v25)。企业轮廓（第 01 至 06 部分）不变。
-- 环境类别 `prd`、`nonprod`、`sandbox`，用于服务多个环境的资源；可选的环境 DNS 别名（`stage`、`test`）只允许用于公开 DNS。
+- 共享资源使用 `prd`、`nonprod` 或 `sandbox`。单一环境始终使用短代码。
 - 集群与节点池（`<product>-k8s-<env-or-class>`、`-multi`）、容器镜像与标签、多角色主机（元数据 `roles`）、IaC 栈与 state 键、存储桶（提供商要求全局名称时可加 `<org>-` 前缀）的形式。
 - 产品 `platform` 与企业服务之间的边界规则；新增平台服务 `iac`，CI 运行器作为 `ci` 的组件 `runner`。
 - 外部系统签发的访问令牌的命名及必需元数据（`owner`、`consumer`、`expires`）。
-- 可执行标准：目录键 `class`、`dns_alias`、`global_bucket_names`；schema 字段 `names`、`roles`；golden 测试“一个对象，一个环境代码”。
+- 可执行标准：目录键 `class`、`reserved_alias`、`global_bucket_names`；schema 字段 `names`、`roles`；golden 测试“一个对象，一个环境代码”。
 
 ### v2.4
 

@@ -1,6 +1,6 @@
 [English](../../02-worked-example.md) | **Русский** | [简体中文](../zh-CN/02-worked-example.md)
 
-> **Перевод.** Перевод стандарта версии v2, исходный коммит `83295c7` с редакторской правкой ссылок. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
+> **Перевод.** Перевод стандарта версии v2, исходный коммит `e2604d8` с редакторской правкой ссылок. Нормативным является английский текст: при любых расхождениях преимущество имеет английская версия.
 
 # Разобранный пример: миграция вымышленной организации
 
@@ -28,8 +28,14 @@ Northwind Traders эксплуатирует около дюжины серви�
 | Публичная ext | `apps.northwind.example` | B, бренд в роли продукта |
 | Бренд | `www.northwind.example` | B |
 | Продукт | `app.shopfront.example` | B |
-| Общий вход | `auth.x.northwind.example` | B |
-| API каталога и моделей | `api.x.northwind.example`, `api.models.x.northwind.example` | B |
+| Общий вход | `auth.northwind.example` | B |
+| API каталога и моделей | `api.x.northwind.example`, `api.model-access.x.northwind.example` | B |
+
+Покупатель входит через `auth.northwind.example`, открывает `app.model-access.x.northwind.example/account` или `/billing` и платит на странице провайдера. Чек приходит от `billing@mail.northwind.example`, ответ направляется на `billing@northwind.example`.
+
+Для месячного тарифа Basic включите доступ после проверки уникального события оплаты. Вопросы направляйте на `support@northwind.example` с кодом `model-access`. Отмена продления сохраняет аккаунт.
+
+Новый сотрудник открывает `vpn.northwind.example` и входит на `work.northwind.example`. После подключения плитка помощи и `go/help` ведут на `https://service-desk.esm.corp.svc.northwind.example/`. Заявку о зарплате видит бухгалтерия. ИТ и поддержка покупателей её не видят.
 
 ## 3. Сервисы: сбор исходных данных и кодирование
 
@@ -104,7 +110,7 @@ Northwind Traders эксплуатирует около дюжины серви�
 *.sdlc.eng.svc.northwind.example
 ```
 
-Каждый публичный хост получает отдельный сертификат DNS-01 и ключ, включая `demo.apps.northwind.example`, `app.shopfront.example`, `auth.x.northwind.example`, `api.models.x.northwind.example`.
+Каждый публичный хост получает отдельный сертификат DNS-01 и ключ, включая `demo.apps.northwind.example`, `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
 
 ## 7. Имена, отклонённые в ходе миграции
 

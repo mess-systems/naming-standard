@@ -1,6 +1,6 @@
 [English](../../01-naming-conventions.md) | [Русский](../ru/01-naming-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `83295c7`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # mess.systems 命名规范（v2）
 
@@ -68,7 +68,7 @@
 ```
 <capability>.<domain>.<plane>.svc.mess.systems                 # prod
 <capability>.<domain>.<plane>.<env>.svc.mess.systems           # dev|tst|stg
-<surface>.<product>.svc.mess.systems                           # superseded by 07 (product contour)
+<service>[-<component>].<domain>.[<cell>.]<product>.<env>.svc.mess.systems   # 07
 ```
 
 - `svc.mess.systems` 是内部区域（水平分割 DNS (split-horizon)、内部 CA + ACME），不对外公开委派。这里的 `svc` 表示“服务区域”，与 Kubernetes 的 `*.svc.cluster.local` 无关——后缀不同，解析器也不同。
@@ -82,24 +82,32 @@
 
 ```
 www.mess.systems                              # brand
+auth.mess.systems                             # customer sign-in
+auth.stg.x.mess.systems                       # closed pilot only
 <capability>.apps.mess.systems                # ext partner/demo portals
 x.mess.systems                                # showcase
-<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status | auth
+<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status
 <product>.x.mess.systems                      # product apex
 <surface>[.<env>].<product>.x.mess.systems    # www | app | api | docs | status
 <surface>[.<env>].<registered-domain>         # independent product domain
 ```
 
-- 品牌只有 `apps` 和 `x` 两个公共子区域。[ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) 为 X 保留五个名称。`www` 提供展示页，`api` 仅提供展示页和产品目录 API，`docs` 和 `status` 分别提供共享文档和服务状态，`auth` 负责所有产品的登录。
+- `apps` 用于登记的外部门户，`x` 用于展示平台。X 下的 `www` 提供展示页，`api` 提供目录接口，`docs` 和 `status` 为共享入口。保留 [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) 中的 `auth`，另保留 `account`。两者均不在 X 下发布生产主机。客户的唯一生产签发者是 `https://auth.mess.systems`。
+- 实施 [ADR-004](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-004-contours-and-publishing.md) 时使用下列员工入口，每个公共主机单独签发证书。[ADR-020](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-020-public-demo-on-cloudflare.md) 的演示提案不授予 DNS 例外。
 - 每个产品拥有自己的 API。产品域名顶点提供主界面。仅使用 `catalog/products.yaml` 中登记的 `public_domain`，在 X 和独立注册域名之间二选一。X 上的产品代码不得使用界面名称、能力代码、环境代码及其别名、`apps` 或 `x`。
-- 生产环境省略环境标签。只有环境位置可使用 `catalog/environments.yaml` 中的非生产环境代码或选定的 DNS 别名。公共名称不得包含平面、内部域、供应商、业务方向、项目或客群。禁止使用 `b2c`、`b2b`、`b2g` 和 `gov`，包括以连字符分隔的词。
+- 生产环境省略环境标签。其他环境只用短代码。名称不得包含平面、内部域、供应商、业务方向、项目或客群。即使在连字符分词或例外中也禁止 `b2c`、`b2b`、`b2g`、`gov` 和供应商名称。词表及允许的门户见 `catalog/public-dns.yaml`。每个产品只发布已登记的界面。
 - 登录主机名不得包含产品代码或客群。独立部署在自己的域名下使用 `auth`。参见[部署与租户](07-deployment-and-tenants.md)。
-- `mess.systems` 下语法 A 和 B 之外的公共名称，只允许作为 `catalog/dns-exceptions.yaml` 中登记的例外：名称、其语法 A 规范名称、原因、所有者组和复审日期。典型情况是必须在网状网络建立之前就可访问的控制平面的专用名称，例如网状网络协调器。两种语法之外且未登记的名称将被拒绝。例外绝不作为新名称的模式。
+- 仅 `catalog/dns-exceptions.yaml` 中两个确切名称可作为公共格式的例外。员工连接前需要访问 `vpn.mess.systems` 和 `work.mess.systems`。记录内部规范名称、原因、负责组和复查日期。禁止为缩短链接而将内部工具发布在品牌域名下。
 
 ```yaml
-- name: netbird.mess.systems
+- name: vpn.mess.systems
   canonical: mesh.net.shared.svc.mess.systems
-  reason: the mesh coordinator must be reachable before the mesh is up
+  reason: enrol a managed device before connecting
+  owner: role-platform-engineers
+  review: 2027-10-31
+- name: work.mess.systems
+  canonical: sso.iam.shared.svc.mess.systems
+  reason: authenticate staff before connecting and launch authorised applications
   owner: role-platform-engineers
   review: 2027-10-31
 ```
@@ -143,7 +151,8 @@ x.mess.systems                                # showcase
 | `collab` | 聊天、wiki、文档、视频 | corp |
 | `comm` | 邮件、通知 | corp |
 | `biz` | ERP/CRM/财务 | corp |
-| `itsm` | 服务台、变更管理 | corp |
+| `itsm` | IT 变更管理 | corp |
+| `esm` | 面向全体员工的企业服务管理 | corp |
 | `api` | 面向产品的 API 管理 | platform |
 | `edge` | 面向产品的入口 (ingress) | platform |
 | `device` | 员工设备、设备侧代理、虚拟桌面 | corp |
@@ -164,10 +173,11 @@ x.mess.systems                                # showcase
 | `adlc` | `registry sandbox evals skills delivery` |
 | `ai` | `gateway inference stt tts ocr llm-traces kb docs guard assistant` |
 | `data` | `warehouse orchestrate transform ingest data-catalog bi docstore convert sql cache objects` |
-| `collab` | `chat wiki intranet video` |
+| `collab` | `chat wiki intranet video go` |
 | `comm` | `mail notify` |
-| `biz` | `crm billing` |
-| `itsm` | `service-desk change` |
+| `biz` | `crm billing customer-support` |
+| `itsm` | `change` |
+| `esm` | `service-desk` |
 | `api` | `gateway-api portal-api` |
 | `edge` | `lb` |
 | `device` | `endpoint vdi` |
@@ -202,7 +212,8 @@ x.mess.systems                                # showcase
 | 企业终端（笔记本、台式机） | `<profile>-<form>-<asset-id>`，见 [06 终端约定](06-endpoint-conventions.md) | `std-lt-a1b2c3` |
 | Git 组织 / 仓库 | 组织 `<plane>` · 仓库 `<domain>-<product>` | `eng/sdlc-gitea` |
 | 基础设施即代码仓库，扁平组织 | `<plane>-<domain>-iac` | `shared-sec-iac`、`shared-obs-iac` |
-| 产品的基础设施即代码仓库 | `<product>-<domain>-iac` | `platform-build-iac`、`shopfront-edge-iac` |
+| 单一组织的产品仓库 | `mess-systems/<product>[-<component>]` | `mess-systems/model-access` |
+| 产品的基础设施即代码仓库 | `<product>-<domain>-iac` | `platform-build-iac`、`model-access-serving-iac` |
 | 基础设施即代码仓库，每个平面一个组织 | 组织 `<plane>` · 仓库 `<domain>-iac` | `shared/infra-iac` |
 | 共享的角色或模块库 | 所属仓库 + `-roles` 或 `-modules` | `shared-infra-iac-roles` |
 | 容器镜像 | `oci.sdlc.eng.svc.mess.systems/<plane>-<domain>/<product>[-<component>]:<tag>` | `oci.sdlc.eng.svc.mess.systems/corp-ai/agentgateway:1.6.0` |
@@ -211,11 +222,12 @@ x.mess.systems                                # showcase
 | S3 / 对象存储桶 | `<plane>-<domain>-<capability>-<env>` | `platform-data-warehouse-prd` |
 | Postgres 数据库 | `<plane>_<domain>_<capability>_<env>` | `eng_sdlc_git_prd` |
 | Postgres / ClickHouse schema | 与数据库相同 | `platform_data_warehouse_prd` |
+| 产品数据库或模式 | `<product>_<domain>_<service>_<env>` | `model_access_billing_payment_prd` |
 | 数据集 / dbt 数据集市 | `<plane>.<domain>.<table>` | `platform.data.catalog_coverage` |
 | Kubernetes 命名空间 | `<product>[-<env>]`；平台服务使用能力代码 | `shopfront-stg`、`gitops` |
 | Kubernetes 工作负载 | `<product>-<context>-<role>` | `shopfront-api-web` |
 | Kubernetes 标签 | `mess.systems/<key>=<value>` | `mess.systems/plane=platform` |
-| 提供商目录 ID | `<vendor>.<service>` | `acmecloud.foundation-models` |
+| 提供商目录 ID | `<vendor>.<service>` | `acmecloud.foundation-inference` |
 | LLM 路由前缀（网关） | `<provider-short>/<model>`；`local/` = 企业自有推理 | `acmecloud/large-chat` |
 | MCP 目标（网关） | 能力代码；提供商为 `<vendor>-<service>` | `convert`、`acmesearch-web` |
 | OTel `service.name`、Prometheus `job`、Loki `service_name` | 应用形式 | `corp-ai-agentgateway` |
@@ -224,7 +236,7 @@ x.mess.systems                                # showcase
 | Ansible 清单组 | `<plane>_<domain>` 和 `<application>` | `corp_ai`、`corp_ai_agentgateway` |
 | OpenTofu 资源名称 | `<application>_<env>` | `corp_ai_agentgateway_prd` |
 | 证书（内部） | 每个域-平面组合一个 `*.<domain>.<plane>.svc.mess.systems` | `*.ai.corp.svc.mess.systems` |
-| 系统邮件发件人 | `<capability>@mess.systems` | `alerts@mess.systems` |
+| 服务邮件 | `catalog/mail.yaml` | `billing@mail.mess.systems` |
 
 基础设施即代码仓库：工具（`ansible`、`opentofu`、`terraform`）和站点（`dc1`、`cld`、云名称）绝不进入仓库名称。它们成为仓库内的文件夹（`stacks/<site>/…`、`roles/`、`modules/`）；工具已记录在 `managed-by` 标签中（[部署与租户](07-deployment-and-tenants.md#7-治理标签)）。一个仓库服务于一对平面和域：同一台机器上两个不同域的系统使用两个仓库，共享的机器在清单中描述。后缀 `-iac` 保留给基础设施代码。
 
@@ -248,10 +260,13 @@ x.mess.systems                                # showcase
 
 一个实例只有一个基础 URL：`https://<fqdn>`。基于路径的多租户（`/admin`、`/ui`）由产品自行处理，不体现在 FQDN 中。旧名称的重定向允许保留 90 天并列入迁移表，之后删除。
 
+保留 API 地址直到客户端迁移。重定向无法迁移签发者、通行密钥或 SDK 配置。
+
 ## 7. TLS
 
 - 内部：通过 `pki.iam.shared` 使用 [ACME](https://www.rfc-editor.org/rfc/rfc8555)。默认按名称签发（例如支持按需 TLS 的入口代理）。只有无法使用 ACME 的端点才使用预先签发的通配符证书：每个 `<domain>.<plane>` 组合一张，并列入部署的证书清单（示例见完整示例中的[证书](02-worked-example.md#6-证书)一节）。
-- 通过 DNS-01 为每个公共主机签发独立证书并使用独立密钥，将密钥泄露的影响限制在单个主机。禁止 X 和产品共用通配符证书。完整区域配置下，[Cloudflare Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/) 仅覆盖根域和一级子域，包括 `x.mess.systems`，不覆盖 `auth.x.mess.systems`。
+- 通过 DNS-01 为每个公共主机签发独立证书并使用独立密钥，将密钥泄露的影响限制在单个主机。禁止 X 和产品共用通配符证书。完整区域配置下，[Cloudflare Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/) 仅覆盖根域和一级子域，包括 `x.mess.systems`，不覆盖 `api.x.mess.systems`。
+- 签发登录证书前检查重叠的通配符证书和续订权限。
 - SAN 中的名称始终是规范 FQDN 加上已登记的重定向名称，绝不包含遗留名称。
 
 ## 8. 提供商与出站流量
@@ -292,7 +307,7 @@ x.mess.systems                                # showcase
 | 名称中含有所有者、范围或环境的限定，或用 `--` 作为限定分隔符 | [连字符解析规则](#11-连字符解析规则) |
 | 基础设施即代码仓库名称中含有工具或站点（`ansible-roles`、`infra-onprem`） | [对象形式](#5-对象形式) |
 | 一个基础设施即代码仓库中有两个域 | [对象形式](#5-对象形式) |
-| `mess.systems` 下语法 A 和 B 之外的公共名称，且未在 `catalog/dns-exceptions.yaml` 中登记 | [语法 B：公共](#32-语法-b公共) |
+| 未登记例外的语法 B 之外的公共 Web 主机 | [语法 B：公共](#32-语法-b公共) |
 | 品牌的第三个公共子区域 | [语法 B：公共](#32-语法-b公共) |
 | 不在 `catalog/sites.yaml` 中的站点代码，或含有城市、地址或提供商的站点代码 | [环境与站点](#44-环境与站点) |
 
@@ -309,4 +324,4 @@ x.mess.systems                                # showcase
 | ext / demo portal | `demo.apps.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
 | shopfront (product) / app | `app.shopfront.x.mess.systems` | `shopfront-api` | `cld-shopfront-api-prd-01` |
 
-网状网络协调器还有一个公共专用名称 `netbird.mess.systems`，登记在 `catalog/dns-exceptions.yaml` 中（[语法 B：公共](#32-语法-b公共)）。
+网状网络协调器还有一个公共专用名称 `vpn.mess.systems`，登记在 `catalog/dns-exceptions.yaml` 中（[语法 B：公共](#32-语法-b公共)）。
