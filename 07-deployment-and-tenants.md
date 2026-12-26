@@ -2,7 +2,7 @@
 
 The rules for the **product contour**: the cloud-native products that mess.systems builds, runs and sells, how they are deployed across providers, regions and cells, and how tenants are identified. All examples use the fictional company mess.systems and its fictional **product X** (`x`), a simple records application with login, subscription, an admin console, an API with webhooks and payments.
 
-Product X (`x`) is fictional. Its domain `x.mess.systems` is a placeholder for a product domain in [grammar B](01-naming-conventions.md#32-grammar-b-public), not the real product sub-zone `x.mess.systems` of mess.systems. In the examples, `api.x.mess.systems` and `api.stg.x.mess.systems` are the surface `api` of the fictional product `x` (`<surface>.<product-domain>`), not a product with the code `api` in the product sub-zone. In the real sub-zone the same surface of a product `arch` is `api.arch.x.mess.systems`. The code `x` exists only in the examples, the example catalog and the golden tests; an organisation's own catalog does not contain it.
+The fictional records product `x` uses `x.example` in deployment fixtures. Reserve `x.mess.systems` for the publishing platform. Its internal shared services retain the product code `platform`.
 
 This part was shaped by an external review of the standard; thanks to the reviewer.
 
@@ -86,7 +86,16 @@ app.<product-domain>, docs.<product-domain>, status.<product-domain>
 
 mess.systems publishes its products in the sub-zone `x.mess.systems` ([grammar B](01-naming-conventions.md#32-grammar-b-public)): the product domain is `<product>.x.mess.systems`. A product with its own registered domain uses that domain instead of the sub-zone, never both.
 
-For product X with the placeholder domain `x.mess.systems`: `api.x.mess.systems`, `app.x.mess.systems`, `api.stg.x.mess.systems`. Public names never carry domain, service, cell, region, provider or tenant. Routing a request to a cell is the job of the routing layer, not of the public name.
+Use `api.x.mess.systems` only for the showcase and catalog. The model gateway is a product with its own API at `api.models.x.mess.systems`. Its internal gateway follows grammar A. Keep service, cell, region, provider and tenant out of public names. In `catalog/products.yaml`, optional `direction`, `projects` and `segments` support portfolio reporting. Reorganising the portfolio must preserve addresses.
+
+### 3.1 Sign-in and tenants
+
+- Route all products through `https://auth.x.mess.systems`. This exact issuer must match [OIDC Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html) metadata and the ID token's `iss`. Freeze issuer and RP ID before enrolment. A redirect cannot preserve the [identity pair](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) (`iss`, `sub`) or transfer passkeys to a new RP ID.
+- Use [WebAuthn](https://www.w3.org/TR/webauthn-3/) RP ID `auth.x.mess.systems` and verify the exact HTTPS origin. Products redirect to sign in. A broader `x.mess.systems` would let sibling product origins request credentials scoped to that parent.
+- Use `https://auth.stg.x.mess.systems` as the staging issuer with RP ID `auth.stg.x.mess.systems`. Apply the same rule per environment in `catalog/environments.yaml`. Isolate clients, keys, cookies and sessions. Reject tokens from other environments.
+- Each platform and product host sets its own `__Host-` session cookie with `Secure`, `HttpOnly`, `Path=/` and no `Domain`. Establish local sessions via OIDC. Require CSRF tokens and validate origins on state-changing browser requests. SameSite alone cannot isolate sibling hosts.
+- For B2B, register the organisation as a tenant. Home realm discovery maps a verified email domain to its configured IdP (Keycloak, Okta or Microsoft Entra ID). For ambiguous domains ask for the organisation. Verify membership after authentication. Domain selection grants no access. Clients keep the platform issuer.
+- Give each B2G, sovereign or isolated installation its own registered domain and issuer, for example `https://auth.agency.example`, with a matching local RP ID. Never add a `gov` label under the brand.
 
 ## 4. Deployment keys
 
@@ -205,7 +214,7 @@ CI runs the test on every pull request. The data files are examples for the fict
 | pooled tenant key, customer name or brand in any name | [Tenants](#5-tenants) |
 | implementation (`postgresql`, `keycloak`) as a service code | [Product, domain, service, implementation](#2-product-domain-service-implementation) |
 | product-contour internal name without env | [Environments and DNS](#3-environments-and-dns) |
-| env, cell or domain in a public customer name other than the `stg` surface | [Environments and DNS](#3-environments-and-dns) |
+| cell, internal domain or unregistered environment in a public name | [Environments and DNS](#3-environments-and-dns) |
 | product code equal to `shared`, `corp`, `eng` or `ext` | [Two contours](#1-two-contours) |
 | production and non-production workloads in one trust domain | [SPIFFE](#9-spiffe) |
 | resource without `residency` in the product contour | [Governance labels](#7-governance-labels) |
@@ -243,7 +252,7 @@ Public names may use a readable alias of an env code, registered once per organi
 | staging | `stg` | `stage` |
 | test | `tst` | `test` |
 
-- The alias is allowed only in public DNS names: `api.stage.x.mess.systems`. Every other name (namespace, GitOps application, identity, group, secret path, bucket, state key) uses the code.
+- The alias is allowed only in public DNS names: `api.stage.models.x.mess.systems`. Every other name (namespace, GitOps application, identity, group, secret path, bucket, state key) uses the code.
 - One organisation, one choice: either the code or the alias in all public names, never both.
 
 ### 12.3 Clusters and node pools

@@ -55,26 +55,40 @@ def grammar_a(name):
     return bool(m) and m.group(2) in DOMAINS and m.group(3) in PLANES and (m.group(4) is None or m.group(4) in ENVS - {"prd"})
 
 
+PLATFORM_SURFACES = {"www", "api", "docs", "status", "auth"}
+PRODUCT_SURFACES = (PLATFORM_SURFACES - {"auth"}) | {"app"}
+SEGMENTS = {"b2c", "b2b", "b2g", "gov"}
+DNS_ENVS = {label for code, env in envs.items() if env["class"] != "prd" and "product" in env["contours"]
+            for label in (code, env.get("dns_alias", code))}
+RESERVED_PRODUCTS = (PLATFORM_SURFACES | PRODUCT_SURFACES | CAPABILITIES | ENVS | DNS_ENVS
+                     | {"apps", "x", "shared", "corp", "eng", "ext", "svc", "prod", "local", "cluster"})
+
+
 def public_dns(name, register=True):
     """Grammar B under mess.systems, or a registered exception."""
-    if register and name in {e["name"] for e in exceptions}:
-        return True
     labels = name.split(".")
-    if labels[-2:] != ["mess", "systems"] or any(l in EXPOSURE_WORDS or "-" in l and l.split("-")[-1] in EXPOSURE_WORDS for l in labels):
+    if labels[-2:] != ["mess", "systems"] or len(name) > 253:
         return False
     rest = labels[:-2]
-    if rest == ["www"]:
+    if any(len(label) > 63 or not re.fullmatch(WORDS, label)
+           or SEGMENTS.intersection(label.split("-")) or label.split("-")[-1] in EXPOSURE_WORDS
+           for label in rest):
+        return False
+    if register and name in {e["name"] for e in exceptions}:
+        return True
+    if rest == ["www"] or rest == ["x"]:
         return True
     if len(rest) == 2 and rest[1] == "apps":
         return rest[0] in CAPABILITIES
-    if rest and rest[-1] == "x" and 2 <= len(rest) <= 4:
-        product, left = rest[-2], rest[:-2]
-        if product in CAPABILITIES or product in {"apps", "x"}:
-            return False
-        if len(left) == 2:
-            return left[1] in ENVS - {"prd"} and left[0] not in ENVS
-        return all(re.fullmatch(WORDS, l) for l in left)
-    return False
+    if not 2 <= len(rest) <= 4 or rest[-1] != "x":
+        return False
+    # Resolve platform names first. In particular, docs is also a capability.
+    if rest[0] in PLATFORM_SURFACES and (len(rest) == 2 or len(rest) == 3 and rest[1] in DNS_ENVS):
+        return True
+    product, left = rest[-2], rest[:-2]
+    if product in RESERVED_PRODUCTS or products.get(product, {}).get("public_domain") != f"{product}.x.mess.systems":
+        return False
+    return not left or (left[0] in PRODUCT_SURFACES and (len(left) == 1 or left[1] in DNS_ENVS))
 
 
 def iac_repo(name):
@@ -115,6 +129,15 @@ CHECKS = {
 
 failures = 0
 
+# Validate showcase registrations even when a code would parse as a platform host.
+for product, entry in products.items():
+    domain = entry.get("public_domain", "")
+    if domain == "mess.systems" or domain.endswith(".mess.systems"):
+        if (not re.fullmatch(WORDS, product) or product in RESERVED_PRODUCTS
+                or domain != f"{product}.x.mess.systems" or not public_dns(domain, register=False)):
+            print(f"FAIL catalog/products.yaml {product}: invalid showcase domain")
+            failures += 1
+
 # Registers.
 for code, s in sites.items():
     errs = [] if SITE_RE.match(code) else ["site code form"]
@@ -126,6 +149,8 @@ for code, s in sites.items():
 for e in exceptions:
     errs = [k for k in ("name", "canonical", "reason", "owner", "review") if k not in e]
     if not errs:
+        if not public_dns(e["name"]):
+            errs.append("invalid public exception name")
         if public_dns(e["name"], register=False):
             errs.append("name is already in grammar B, no exception needed")
         if not grammar_a(e["canonical"]):
@@ -139,7 +164,8 @@ for e in exceptions:
     print(("ok   " if ok else "FAIL ") + f"catalog/dns-exceptions.yaml {e.get('name')}" + ("" if ok else f": {errs}"))
 
 # Name examples.
-for path in sorted(glob.glob(f"{ROOT}/tests/names/*.yaml")):
+examples = glob.glob(f"{ROOT}/tests/names/*.yaml") + glob.glob(f"{ROOT}/tests/golden/public-dns/*.yaml")
+for path in sorted(examples):
     for case in yaml.safe_load(open(path))["cases"]:
         valid = CHECKS[case["kind"]](case["name"])
         ok = valid != bool(case.get("invalid"))

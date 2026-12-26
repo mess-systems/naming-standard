@@ -77,18 +77,19 @@ These ten keys describe the **corporate contour**. The **product contour** (prod
 ### 3.2 Grammar B: public
 
 ```
-<surface>.<product-domain>            # www | app | api | docs | status | auth
-<capability>.apps.mess.systems        # ext plane on the brand domain
-<surface>.<product>.x.mess.systems    # products in the showcase sub-zone
-www.mess.systems                      # brand
+www.mess.systems                              # brand
+<capability>.apps.mess.systems                # ext partner/demo portals
+x.mess.systems                                # showcase
+<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status | auth
+<product>.x.mess.systems                      # product apex
+<surface>[.<env>].<product>.x.mess.systems    # www | app | api | docs | status
+<surface>[.<env>].<registered-domain>         # independent product domain
 ```
 
-- Public names never contain plane, domain, env, or vendor. The one exception is the non-production surface of a product (`api.stg.<product-domain>`, see [environments and DNS](07-deployment-and-tenants.md#3-environments-and-dns)).
-- The brand has exactly two public sub-zones, and no third:
-  - `apps.mess.systems` carries `ext` capabilities (partner/demo portals): `<capability>.apps.mess.systems`. It is grammar B with the brand as the product.
-  - `x.mess.systems` carries the products of the product contour ([deployment and tenants](07-deployment-and-tenants.md)): product domain `<product>.x.mess.systems`, surfaces `<surface>.<product>.x.mess.systems`, non-production surfaces `<surface>.<env>.<product>.x.mess.systems`. A product with its own registered domain uses that domain instead of the sub-zone, never both.
-- `x` is the label of the sub-zone, not a product code and not the name of a platform. The set of products published in `x.mess.systems` is called the **showcase**. A sub-zone label is never a product code in the organisation's catalog. The fictional product `x` used in the examples of [deployment and tenants](07-deployment-and-tenants.md#2-product-domain-service-implementation) is not in that catalog; there `x.mess.systems` is a placeholder product domain.
-- The apex of a product domain (`arch.x.mess.systems`) is the main surface of the product, as `www` is for the brand.
+- The only public sub-zones are `apps` and `x`. [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) reserves five names on X. `www` serves the showcase, `api` only the showcase and catalog API, `docs` and `status` the shared hubs, and `auth` sign-in for all products.
+- Each product owns its API. Publish its main surface at the product apex. Use the exact `public_domain` in `catalog/products.yaml`, either on X or on a separately registered domain. Never publish both. Reserve surface names, capability codes, environment codes and aliases, `apps` and `x` against product registration on X.
+- Omit production. Only the optional environment slot may carry a non-production code or selected DNS alias from `catalog/environments.yaml`. Exclude plane, internal domain, vendor, direction, project and audience from public names. Reject `b2c`, `b2b`, `b2g` and `gov` even as hyphen-separated words.
+- Never put a product code or segment in the sign-in host. Independent installations use `auth` on their own domain. See [deployment and tenants](07-deployment-and-tenants.md).
 - A public name under `mess.systems` outside grammars A and B is allowed only as a recorded exception in `catalog/dns-exceptions.yaml`: the name, its canonical grammar-A name, the reason, the owner group and a review date. The typical case is a vanity name for a control plane that must be reachable before the mesh is up, such as the mesh coordinator. A name outside both grammars without an entry is refused. An exception is never a pattern for a new name.
 
 ```yaml
@@ -246,7 +247,7 @@ One install has one base URL: `https://<fqdn>`. Path-based multi-tenancy (`/admi
 ## 7. TLS
 
 - Internal: [ACME](https://www.rfc-editor.org/rfc/rfc8555) against `pki.iam.shared`. Per-name issuance is the default (e.g. an ingress proxy with on-demand TLS). Pre-issued wildcards only for endpoints that cannot use ACME: one per `<domain>.<plane>` pair, listed in the deployment's certificate inventory (the [certificates](02-worked-example.md#6-certificates) step of the worked example shows one).
-- Public: public CA via DNS-01 on the product domain. Wildcard per product domain.
+- Issue a separate public certificate and key per host via DNS-01. This limits key exposure to one host. Never share a wildcard across X and products. On a full zone, [Cloudflare Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/) covers only the apex and first-level subdomains. Coverage for `x.mess.systems` stops before `auth.x.mess.systems`.
 - Names in SANs are always the canonical FQDN plus listed redirects, never legacy names.
 
 ## 8. Providers and egress

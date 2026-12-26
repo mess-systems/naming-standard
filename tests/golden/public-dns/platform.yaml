@@ -1,0 +1,61 @@
+cases:
+  - {kind: public-dns, name: x.mess.systems}
+  - {kind: public-dns, name: www.x.mess.systems}
+  - {kind: public-dns, name: auth.x.mess.systems}
+  - {kind: public-dns, name: api.x.mess.systems}
+  - {kind: public-dns, name: status.x.mess.systems}
+  - {kind: public-dns, name: docs.x.mess.systems}
+  - {kind: public-dns, name: auth.stg.x.mess.systems}
+  - {kind: public-dns, name: auth.tst.x.mess.systems}
+  - {kind: public-dns, name: auth.dev.x.mess.systems}
+  - {kind: public-dns, name: auth.sbx.x.mess.systems}
+  - {kind: public-dns, name: auth.stage.x.mess.systems}
+  - {kind: public-dns, name: api.test.x.mess.systems}
+  - {kind: public-dns, name: docs.stg.x.mess.systems}
+  - {kind: public-dns, name: models.x.mess.systems}
+  - {kind: public-dns, name: api.models.x.mess.systems}
+  - {kind: public-dns, name: api.stg.models.x.mess.systems}
+  - {kind: public-dns, name: app.shopfront.x.mess.systems}
+  - {kind: public-dns, name: docs.models.x.mess.systems}
+  - {kind: public-dns, name: status.models.x.mess.systems}
+  - {kind: public-dns, name: www.models.x.mess.systems}
+  - {kind: public-dns, name: api.stage.models.x.mess.systems}
+  - {kind: public-dns, name: app.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: account.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: auth.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.mess.systems, invalid: true}
+  - {kind: public-dns, name: docs.mess.systems, invalid: true}
+  - {kind: public-dns, name: status.mess.systems, invalid: true}
+  - {kind: public-dns, name: app.mess.systems, invalid: true}
+  - {kind: public-dns, name: id.mess.systems, invalid: true}
+  - {kind: public-dns, name: demo.mess.systems, invalid: true}
+  - {kind: public-dns, name: auth.prd.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: auth.prod.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: auth.staging.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: auth.stg.stage.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: auth.models.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: auth.stg.models.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.auth.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.docs.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: app.stg.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: foo.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.foo.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: gw.models.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: gw.stg.models.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.prd.models.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.unknown.models.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.stg.unknown.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: platform.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: x.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: sso.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: b2c.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: b2b.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: b2g.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: gov.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.gov.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: auth.b2b.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: b2b.apps.mess.systems, invalid: true}
+  - {kind: public-dns, name: id.b2c.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: sso.b2c.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: gw.ai.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.models-gov.x.mess.systems, invalid: true}

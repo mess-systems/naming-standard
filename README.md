@@ -33,7 +33,7 @@ Start with the [naming procedure](01-naming-conventions.md#9-naming-procedure) a
 
 ## Core ideas in one screen
 
-- **Two DNS grammars, no third.** Internal: `<capability>.<domain>.<plane>[.<env>].svc.<company-domain>`. Public: `<surface>.<product-domain>`. The leftmost label is the capability, never the product.
+- **Two DNS grammars.** A names internal capabilities. B reserves `auth.x.mess.systems` for sign-in and `api.x.mess.systems` for the showcase. Each product owns its API, for example `api.models.x.mess.systems`. See [public names](01-naming-conventions.md).
 - **One install, one name.** Aliases are time-boxed redirects.
 - **Names carry no authorization.** Labels route and identify; access comes from groups and policies (least privilege, [NIST SP 800-53 AC-6](https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06)).
 - **Same ten metadata keys everywhere** (`plane, domain, capability, product, env, owner, tier, scope, data_class, exposure`). DNS encodes four; catalogs, secrets metadata, k8s labels, and hypervisor tags carry the rest.

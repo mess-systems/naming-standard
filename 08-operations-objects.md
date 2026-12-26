@@ -67,6 +67,8 @@ The numeric ID of a guest (VM ID, container number) is inventory, not a name: it
 
 ## 5. API gateways
 
+A gateway behind a product API is an internal implementation named by grammar A. Keep it out of the public host. Put the major API version in the path, for example `https://api.models.x.mess.systems/v1`. A documented version header may select a finer revision. Never encode versions in DNS.
+
 | Object | Form | Example |
 |---|---|---|
 | Route on the public surface of a product | `<product>-<service>-<version>` | `x-store-v1` |
@@ -82,12 +84,12 @@ The numeric ID of a guest (VM ID, container number) is inventory, not a name: it
 |---|---|---|
 | Internal service | `A`/`AAAA`, or `CNAME` to the canonical grammar-A name | `sql.data.shared.svc.mess.systems` |
 | Host | `<host>.mgmt.mess.systems`: the management zone is internal like `svc.mess.systems`, holds hosts only, and the site is already in the host name | `dc1-shared-data-postgres-prd-01.mgmt.mess.systems` |
-| Product | `CNAME` of a surface to the proxy or load balancer of the product | `arch.x.mess.systems` |
-| Product wildcard | one per product domain and one per non-production env: `*.<product>.x.mess.systems`, `*.<env>.<product>.x.mess.systems` | `*.arch.x.mess.systems` |
-| Ownership challenge (ACME, services) | `_<purpose>.<name>` `TXT` | `_acme-challenge.arch.x.mess.systems` |
+| Product | `CNAME` of a surface to the proxy or load balancer of the product | `models.x.mess.systems` |
+| Product wildcard | one per product domain and one per non-production env: `*.<product>.x.mess.systems`, `*.<env>.<product>.x.mess.systems` | `*.models.x.mess.systems` |
+| Ownership challenge (ACME, services) | `_<purpose>.<name>` `TXT` | `_acme-challenge.models.x.mess.systems` |
 | CAA | on the brand zone and its sub-zones | `x.mess.systems CAA 0 issue "<ca>"` |
 
-- A wildcard covers exactly one label ([RFC 4592](https://www.rfc-editor.org/rfc/rfc4592)): `*.x.mess.systems` matches `arch.x.mess.systems` but not `api.stg.arch.x.mess.systems`, which needs its own wildcard or a record per name.
+- [DNS wildcards](https://www.rfc-editor.org/rfc/rfc4592) follow the closest existing ancestor. They confer no TLS coverage. Issue certificates per host.
 - Every public record outside grammars A and B is listed in `catalog/dns-exceptions.yaml` ([grammar B: public](01-naming-conventions.md#32-grammar-b-public)).
 
 ## 7. PostgreSQL objects

@@ -24,6 +24,8 @@ Northwind Traders runs about a dozen services on a two-node hypervisor in its of
 | Public ext | `apps.northwind.example` | B, brand as product |
 | Brand | `www.northwind.example` | B |
 | Product | `app.shopfront.example` | B |
+| Shared sign-in | `auth.x.northwind.example` | B |
+| Catalog and model APIs | `api.x.northwind.example`, `api.models.x.northwind.example` | B |
 
 ## 3. Services: intake and encoding
 
@@ -98,7 +100,7 @@ Per-name ACME is the default. Only endpoints that cannot use ACME get a pre-issu
 *.sdlc.eng.svc.northwind.example
 ```
 
-Public: `*.apps.northwind.example` and `*.shopfront.example` via DNS-01.
+Each public host gets its own DNS-01 certificate and key, including `demo.apps.northwind.example`, `app.shopfront.example`, `auth.x.northwind.example`, `api.models.x.northwind.example`.
 
 ## 7. Names refused during the migration
 
