@@ -81,7 +81,6 @@ One exact private exception in `catalog/go.yaml` gives staff the HTTPS entry `go
 ```
 www.mess.systems                              # brand
 auth.mess.systems                             # customer sign-in
-auth.stg.x.mess.systems                       # closed pilot only
 <capability>.apps.mess.systems                # ext partner/demo portals
 x.mess.systems                                # showcase
 <platform-surface>[.<env>].x.mess.systems     # www | api | docs | status

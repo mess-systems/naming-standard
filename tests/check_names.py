@@ -133,7 +133,7 @@ def public_dns(name, register=True, entries=exceptions):
         return False
     if register and exception_name(name) and any(e.get("name") == name and e.get("canonical") == BOOTSTRAP[name] for e in entries):
         return True
-    if rest in (["www"], ["auth"], ["x"], ["auth", "stg", "x"]):
+    if rest in (["www"], ["auth"], ["x"]):
         return True
     if len(rest) == 2 and rest[1] == "apps":
         return rest[0] in dns["portals"] and rest[0] in CAPABILITIES

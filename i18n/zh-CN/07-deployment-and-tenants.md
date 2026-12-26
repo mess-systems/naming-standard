@@ -96,11 +96,11 @@ mess.systems 在子区域 `x.mess.systems` 中发布其产品（[语法 B](01-na
 
 - 所有产品通过 `https://auth.mess.systems` 登录。此签发者必须与 [OIDC Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html) 元数据中的 issuer 及 ID 令牌的 `iss` 完全一致。注册前固定 issuer 和 RP ID。重定向无法保留[身份标识对](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability)（`iss`, `sub`），也无法将通行密钥转移到新 RP ID。
 - [WebAuthn](https://www.w3.org/TR/webauthn-3/) 使用 RP ID `auth.mess.systems` 并严格验证 HTTPS 来源。产品重定向到登录页。若使用 `x.mess.systems`，同级产品也能请求该父域的凭据。
-- 预发布环境使用 issuer `https://auth.stg.x.mess.systems` 和 RP ID `auth.stg.x.mess.systems`。仅此试点可用公共测试签发者。隔离客户端、密钥、Cookie 和会话。拒绝其他环境的令牌。
+- 封闭试点没有单独的预发布环境。它使用客户的生产签发者 `https://auth.mess.systems` 和 RP ID `auth.mess.systems`，访问通过邀请或允许名单限制。试点期间创建的通行密钥在公开发布后继续有效。
 
-演示和试点须设截止日期，使用合成数据、独立主机密钥和测试身份。演示不使用客户签发者。到期撤销令牌与证书，清除 DNS 和数据。未受信任的构建仅在一次性隔离 CI 中运行，无公共主机、证书、签发者或真实数据，任务结束后销毁。
+演示须设截止日期，使用合成数据、独立主机密钥和测试身份。演示不使用客户签发者。到期撤销令牌与证书，清除 DNS 和数据。未受信任的构建仅在一次性隔离 CI 中运行，无公共主机、证书、签发者或真实数据，任务结束后销毁。
 
-试点仅限内部。测试账号、支付凭据和邮件接收器必须独立。此处禁止发布不受信任的预览。是否为测试和不受信任内容分别注册域名，留待外部测试前决定。
+禁止在客户签发者上发布不受信任的预览。是否为测试和不受信任内容分别注册域名，留待外部测试前决定。
 - 每个平台和产品主机设置自己的 `__Host-` 会话 Cookie，指定 `Secure`、`HttpOnly`、`Path=/`，省略 `Domain`。通过 OIDC 建立本地会话。修改状态的浏览器请求必须验证 CSRF 令牌和来源。仅靠 SameSite 无法隔离同级主机。
 - B2B 组织作为租户注册。主领域发现根据已验证的邮件域选择配置的 IdP（Keycloak、Okta 或 Microsoft Entra ID）。域名有歧义时要求选择组织。登录后验证成员资格。域名选择不授予权限。客户端继续使用平台的 issuer。
 - 为个人分配不透明的账号 ID，无需虚构组织。主机名不含客群或地区。根据法律、合同和自主运营要求决定是否独立部署、管理密钥和签发者，B2G 也遵循此规则。在收集邮箱前选择允许的部署。故障时禁止切换到不允许的地区。

@@ -29,7 +29,7 @@ List every place where a person, a client or a machine meets the product. For ea
 |---|---|
 | Public web | product page, app, docs, status; on `x.mess.systems` or on a separately registered domain, never both |
 | API | public API host, major version in the path, webhooks, `/mcp`, mobile links |
-| Auth | customer sign-in, issuer, RP ID, pilot or staging issuer |
+| Auth | customer sign-in, issuer, RP ID, closed pilot access |
 | Account and billing | profile, subscription, checkout, payment provider return |
 | Mail senders | receipts, news, sign-in mail, notifications; reply mailboxes |
 | Support | customer support address and queue; product-specific address only if justified |
@@ -50,7 +50,7 @@ Mark surfaces the product does not have as "none". Do not invent surfaces.
 Derive each name from the rule that governs its surface, and cite that rule in the table.
 
 - **Public web and API.** [Grammar B](../../01-naming-conventions.md#32-grammar-b-public). Product apex `<product>.x.mess.systems`, surfaces `<surface>[.<env>].<product>.x.mess.systems` only for surfaces listed for the product. Each product owns its API; `api.x.mess.systems` is the showcase catalog only. Major version in the path, for example `/v1`.
-- **Auth.** One customer issuer and RP ID, `auth.mess.systems`. No product code or segment in the sign-in host, no second sign-in on `x.mess.systems`. The closed pilot uses `auth.stg.x.mess.systems`. Separate domains for testing and untrusted content are an open question, not a name to propose as decided.
+- **Auth.** One customer issuer and RP ID, `auth.mess.systems`. No product code or segment in the sign-in host, no second sign-in on `x.mess.systems`. The closed pilot runs on the same `auth.mess.systems`, limited by invitations or an allow list, with no separate stand. Separate domains for testing and untrusted content are an open question, not a name to propose as decided.
 - **Account and billing.** Inside the product app, `app.<product>.x.mess.systems/account` and `/billing`. `account.x.mess.systems` is reserved and not published. Payment happens on the provider's page.
 - **Mail.** Use the streams and reply mailboxes in [`catalog/mail.yaml`](../../catalog/mail.yaml): receipts from `billing@mail.mess.systems` with replies to `billing@mess.systems`, news from `news@updates.mess.systems`.
 - **Support.** Customers use `support@mess.systems` with a queue per product. A separate product address only for a separate seller, contractual channel or sale.
@@ -109,7 +109,7 @@ The B2C model access product, code `model-access`, registered in `catalog/produc
 | Product page and app | customer | `model-access.x.mess.systems`, `app.model-access.x.mess.systems` | grammar B | decided in the standard |
 | API | customer developer | `https://api.model-access.x.mess.systems/v1` | [API gateways](../../08-operations-objects.md#5-api-gateways) | decided in the standard |
 | Sign-in | customer | `auth.mess.systems` (issuer and RP ID) | [sign-in and tenants](../../07-deployment-and-tenants.md#31-sign-in-and-tenants) | decided in the standard |
-| Closed pilot sign-in | pilot user | `auth.stg.x.mess.systems` | sign-in and tenants | decided in the standard |
+| Closed pilot sign-in | invited pilot user | `auth.mess.systems`, access by invitation or allow list | sign-in and tenants | decided in the standard |
 | Account and billing | customer | `app.model-access.x.mess.systems/account`, `app.model-access.x.mess.systems/billing` | API gateways | decided in the standard |
 | Receipts | customer | from `billing@mail.mess.systems`, replies to `billing@mess.systems` | [mail and support](../../08-operations-objects.md#61-mail-and-support) | decided in the standard |
 | News | customer | `news@updates.mess.systems` | mail and support | decided in the standard |

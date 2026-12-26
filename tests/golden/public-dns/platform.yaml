@@ -4,7 +4,7 @@ cases:
   - {kind: public-dns, name: api.x.mess.systems}
   - {kind: public-dns, name: status.x.mess.systems}
   - {kind: public-dns, name: docs.x.mess.systems}
-  - {kind: public-dns, name: auth.stg.x.mess.systems}
+  - {kind: public-dns, name: auth.stg.x.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.tst.x.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.dev.x.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.sbx.x.mess.systems, invalid: true}
