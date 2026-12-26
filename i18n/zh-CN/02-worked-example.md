@@ -1,6 +1,6 @@
 [English](../../02-worked-example.md) | [Русский](../ru/02-worked-example.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2 版本的译文，源提交 `a0be1b9`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 完整示例：迁移一个虚构组织
 
@@ -25,7 +25,6 @@ Northwind Traders 在其办公室的双节点虚拟化平台上运行约十几�
 |---|---|---|
 | 内部服务 | `svc.northwind.example` | A |
 | 管理主机 | `mgmt.northwind.example` | 主机名，而非能力 |
-| 公共 ext | `apps.northwind.example` | B，品牌作为产品 |
 | 品牌 | `www.northwind.example` | B |
 | 产品 | `app.shopfront.example` | B |
 | 统一登录 | `auth.northwind.example` | B |
@@ -35,7 +34,7 @@ Northwind Traders 在其办公室的双节点虚拟化平台上运行约十几�
 
 Basic 月付套餐仅在核实唯一付款事件后开通。咨询时向 `support@northwind.example` 提供产品代码 `model-access`。取消续订时保留账号。
 
-新员工打开 `vpn.northwind.example`，在 `work.northwind.example` 登录。连接后，帮助磁贴和 `https://go.svc.northwind.example/help` 均指向 `https://service-desk.esm.corp.svc.northwind.example/`。工资请求仅由财务部门处理，IT 和客户支持均不可见。
+新员工通过 `vpn.northwind.example` 连接，然后打开磁贴门户 `intranet.collab.corp.svc.northwind.example`。在那里，帮助磁贴和 `https://go.svc.northwind.example/help` 均指向 `https://service-desk.esm.corp.svc.northwind.example/`。工资请求仅由财务部门处理，IT 和客户支持均不可见。
 
 ## 3. 服务：登记与编码
 
@@ -54,7 +53,7 @@ Basic 月付套餐仅在核实唯一付款事件后开通。咨询时向 `suppor
 | `chat.corp.lan` | corp / collab / chat / Mattermost | `chat.collab.corp.svc.northwind.example` | `corp-collab-mattermost` | `role-platform-engineers` |
 | `wiki.corp.lan` | corp / collab / wiki / Wiki.js | `wiki.collab.corp.svc.northwind.example` | `corp-collab-wikijs` | `role-developers` |
 | `llm.corp.lan`、`llm-ui.corp.lan` | corp / ai / gateway / agentgateway | `gateway.ai.corp.svc.northwind.example`（UI = 路径 `/ui`） | `corp-ai-agentgateway` | `role-agent-operators` |
-| `demo.corp.lan`（公共） | ext / gov / demo / demo portal | `demo.apps.northwind.example` | `ext-gov-demo-portal` | `role-developers` |
+| `demo.corp.lan`（公共） | ext / gov / demo / demo portal | `demo.gov.ext.svc.northwind.example` | `ext-gov-demo-portal` | `role-developers` |
 
 过程中做出的决定：
 
@@ -110,11 +109,11 @@ Basic 月付套餐仅在核实唯一付款事件后开通。咨询时向 `suppor
 *.sdlc.eng.svc.northwind.example
 ```
 
-每个公共主机使用单独的 DNS-01 证书和密钥，包括 `demo.apps.northwind.example`, `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
+每个公共主机使用单独的 DNS-01 证书和密钥，包括 `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
 
 ## 7. 迁移过程中被拒绝的名称
 
-- `grafana-public.apps.northwind.example`——名称中包含暴露范围；内部工具不在 ext 区域发布。
+- `grafana-public.apps.northwind.example`——名称中包含暴露范围；内部工具不获得公共名称。
 - `gitea.sdlc.eng.svc.northwind.example`——产品作为最左侧标签。
 - `ci.sdlc.eng.prd.svc.northwind.example`——生产 DNS 名称中包含环境。
 - `shared/obs/grafana/oidc`——缺少环境，且产品作为节点。

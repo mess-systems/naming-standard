@@ -21,7 +21,6 @@ Northwind Traders runs about a dozen services on a two-node hypervisor in its of
 |---|---|---|
 | Internal services | `svc.northwind.example` | A |
 | Management hosts | `mgmt.northwind.example` | host names, not capabilities |
-| Public ext | `apps.northwind.example` | B, brand as product |
 | Brand | `www.northwind.example` | B |
 | Product | `app.shopfront.example` | B |
 | Shared sign-in | `auth.northwind.example` | B |
@@ -31,7 +30,7 @@ A customer signs in at `auth.northwind.example`, opens `app.model-access.x.north
 
 For the monthly Basic plan, activate access only after verifying a unique payment event. Send questions to `support@northwind.example` with the product code `model-access`. Cancelling renewal keeps the account open.
 
-A new employee opens `vpn.northwind.example` and signs in at `work.northwind.example`. After connecting, the Help tile and `https://go.svc.northwind.example/help` both lead to `https://service-desk.esm.corp.svc.northwind.example/`. A payroll request is visible to accounting, never to IT or customer support.
+A new employee connects through `vpn.northwind.example` and then opens the tiles portal at `intranet.collab.corp.svc.northwind.example`. There, the Help tile and `https://go.svc.northwind.example/help` both lead to `https://service-desk.esm.corp.svc.northwind.example/`. A payroll request is visible to accounting, never to IT or customer support.
 
 ## 3. Services: intake and encoding
 
@@ -50,7 +49,7 @@ Intake follows the [naming procedure](01-naming-conventions.md#9-naming-procedur
 | `chat.corp.lan` | corp / collab / chat / Mattermost | `chat.collab.corp.svc.northwind.example` | `corp-collab-mattermost` | `role-platform-engineers` |
 | `wiki.corp.lan` | corp / collab / wiki / Wiki.js | `wiki.collab.corp.svc.northwind.example` | `corp-collab-wikijs` | `role-developers` |
 | `llm.corp.lan`, `llm-ui.corp.lan` | corp / ai / gateway / agentgateway | `gateway.ai.corp.svc.northwind.example` (UI = `/ui` path) | `corp-ai-agentgateway` | `role-agent-operators` |
-| `demo.corp.lan` (public) | ext / gov / demo / demo portal | `demo.apps.northwind.example` | `ext-gov-demo-portal` | `role-developers` |
+| `demo.corp.lan` (public) | ext / gov / demo / demo portal | `demo.gov.ext.svc.northwind.example` | `ext-gov-demo-portal` | `role-developers` |
 
 Decisions made on the way:
 
@@ -106,11 +105,11 @@ Per-name ACME is the default. Only endpoints that cannot use ACME get a pre-issu
 *.sdlc.eng.svc.northwind.example
 ```
 
-Each public host gets its own DNS-01 certificate and key, including `demo.apps.northwind.example`, `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
+Each public host gets its own DNS-01 certificate and key, including `app.shopfront.example`, `auth.northwind.example`, `api.model-access.x.northwind.example`.
 
 ## 7. Names refused during the migration
 
-- `grafana-public.apps.northwind.example`: exposure in a name; internal tools are not published on the ext zone.
+- `grafana-public.apps.northwind.example`: exposure in a name; internal tools get no public name.
 - `gitea.sdlc.eng.svc.northwind.example`: product as leftmost label.
 - `ci.sdlc.eng.prd.svc.northwind.example`: env in a prod DNS name.
 - `shared/obs/grafana/oidc`: no env, product as a node.

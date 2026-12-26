@@ -35,7 +35,7 @@ Start with the [naming procedure](01-naming-conventions.md#9-naming-procedure) a
 
 - **Two DNS grammars.** A names internal capabilities. B reserves `auth.mess.systems` for sign-in and `api.x.mess.systems` for the showcase. Each product owns its API, for example `api.model-access.x.mess.systems`. See [public names](01-naming-conventions.md).
 
-- Staff start at `work.mess.systems` and connect via `vpn.mess.systems`. Start with the tiles. Inside NetBird staff can also use `https://go.svc.mess.systems/help`. Staff requests go to `help@mess.systems`. Customers use `support@mess.systems`.
+- Staff connect via `vpn.mess.systems` and then start at the internal tiles portal `intranet.collab.corp.svc.mess.systems`. Inside NetBird staff can also use `https://go.svc.mess.systems/help`. Staff requests go to `help@mess.systems`. Customers use `support@mess.systems`.
 - **One install, one name.** Aliases are time-boxed redirects.
 - **Names carry no authorization.** Labels route and identify; access comes from groups and policies (least privilege, [NIST SP 800-53 AC-6](https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06)).
 - **Same ten metadata keys everywhere** (`plane, domain, capability, product, env, owner, tier, scope, data_class, exposure`). DNS encodes four; catalogs, secrets metadata, k8s labels, and hypervisor tags carry the rest.
@@ -58,7 +58,7 @@ Questioned and kept:
 |---|---|---|
 | Six labels in prod (`sso.iam.shared.svc.mess.systems`) too deep? | Keep | RFC 1035 allows 63 characters per label and 253 per name. Per-name ACME certificates make wildcard depth matter only for endpoints that cannot use ACME. Depth buys a derivable name |
 | `svc` collides with Kubernetes `svc.cluster.local`? | Keep `svc` | Different suffix, different resolver (see [grammar A](01-naming-conventions.md#31-grammar-a-internal)) |
-| Private pseudo-TLD (`.lan`, `.corp`, `.internal`)? | No, use a subdomain of a registered domain | Public CAs do not issue certificates for it. `.local` is reserved for mDNS ([RFC 6762](https://www.rfc-editor.org/rfc/rfc6762)), so never use it |
+| Private pseudo-TLD (`.lan`, `.corp`, `.internal`)? | No, use a subdomain of a registered domain | [ICANN reserved `.internal` for private use](https://www.icann.org/en/board-activities-and-meetings/materials/approved-resolutions-special-meeting-of-the-icann-board-29-07-2024-en#section2.a) (Board resolution 2024.07.29.06), so the old objection that it is unreserved no longer holds. The choice stays: a subdomain of the registered domain has publicly verifiable ownership, cannot collide with another organisation's names, and follows [Microsoft guidance](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain) and the reasons behind [RFC 8375](https://www.rfc-editor.org/rfc/rfc8375) and [RFC 6761](https://www.rfc-editor.org/rfc/rfc6761). `.local` is reserved for mDNS ([RFC 6762](https://www.rfc-editor.org/rfc/rfc6762)), so never use it |
 | Env omitted in prod DNS but present on hosts/schemas? | Keep | DNS is zone-shortened; inventories are not |
 | One shared LLM gateway keeps one name (`gateway.ai.corp`) even when products use it? | Keep | One install, one name; `gateway.ai.platform` is reserved, not minted |
 
@@ -67,6 +67,14 @@ Questioned and kept:
 ### v2.7 (current)
 
 This version also contains the changes prepared as v2.6, which was not released separately.
+
+- Public DNS serves production only: non-production environments have no public name and are reached by their internal names under `svc.mess.systems` ([grammar B](01-naming-conventions.md#32-grammar-b-public), [environments and DNS](07-deployment-and-tenants.md#3-environments-and-dns)). The list of names allowed in public DNS is written in grammar B.
+- Split-horizon: public DNS answers `NXDOMAIN` for `svc.mess.systems` and `mgmt.mess.systems` and every name below them; internally these are two zones without further delegation; internal certificates come only from the internal CA ([grammar A](01-naming-conventions.md#31-grammar-a-internal)).
+- `go.svc.mess.systems` uses only the internal CA; the public ACME alternative is removed ([staff links](04-identity-conventions.md#43-mesh-dns)).
+- The employee tiles portal is internal only, at `intranet.collab.corp.svc.mess.systems`; `work.mess.systems` is no longer public. `vpn.mess.systems` is the only public exception in `catalog/dns-exceptions.yaml` ([mesh DNS](04-identity-conventions.md#43-mesh-dns)).
+- The demo portal has no public name: `demo.apps.mess.systems` is removed, and the `apps.mess.systems` portal form leaves grammar B. The demo uses `demo.gov.ext.svc.mess.systems` ([grammar B](01-naming-conventions.md#32-grammar-b-public)).
+- The rationale for not using `.internal` is updated for the ICANN reservation ([design rationale](#design-rationale)).
+- [PR #9](https://github.com/mess-systems/naming-standard/pull/9): platform X surfaces reserved, product APIs scoped to their products, customer and staff entry points aligned, private HTTPS staff links.
 
 - [Hyphen parse rule](01-naming-conventions.md#11-hyphen-parse-rule): plane and domain codes are one token, a name is parsed by position, and qualifiers live in labels, not in names.
 - Infrastructure-as-code repositories are named `<plane>-<domain>-iac` or `<product>-<domain>-iac`, with no tool or site in the name and one plane and domain per repository ([object forms](01-naming-conventions.md#5-object-forms)).

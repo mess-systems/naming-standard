@@ -1,6 +1,6 @@
 [English](../../08-operations-objects.md) | [Русский](../ru/08-operations-objects.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `e2604d8`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `39d2e23`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # 08. 运维对象
 
@@ -99,12 +99,13 @@
 | 内部服务 | `A`/`AAAA`，或指向语法 A 规范名称的 `CNAME` | `sql.data.shared.svc.mess.systems` |
 | 主机 | `<host>.mgmt.mess.systems`：管理区域与 `svc.mess.systems` 一样是内部区域，只包含主机，站点已在主机名中 | `dc1-shared-data-postgres-prd-01.mgmt.mess.systems` |
 | 产品 | 界面指向产品代理或负载均衡器的 `CNAME` | `model-access.x.mess.systems` |
-| 产品通配符 | 每个产品域名一个，每个非生产环境一个：`*.<product>.x.mess.systems`、`*.<env>.<product>.x.mess.systems` | `*.model-access.x.mess.systems` |
+| 产品通配符 | 每个产品域名一个，仅限生产环境：`*.<product>.x.mess.systems` | `*.model-access.x.mess.systems` |
 | 所有权验证（ACME、服务） | `_<purpose>.<name>` `TXT` | `_acme-challenge.model-access.x.mess.systems` |
 | CAA | 在品牌区域及其子区域上 | `x.mess.systems CAA 0 issue "<ca>"` |
 
 - [DNS 通配符](https://www.rfc-editor.org/rfc/rfc4592) 取决于最近的现有祖先节点，不能提供 TLS 覆盖。每个主机单独签发证书。
 - 语法 B 之外的公共 Web 主机在 `catalog/dns-exceptions.yaml` 登记，邮件记录单独验证。
+- 公共 DNS 中没有 `svc.mess.systems`、`mgmt.mess.systems` 及其下名称的记录，对这些名称返回 `NXDOMAIN`（[语法 A](01-naming-conventions.md#31-语法-a内部)）。
 
 ### 6.1 邮件与支持
 

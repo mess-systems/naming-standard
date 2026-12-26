@@ -1,19 +1,29 @@
 cases:
   - {kind: public-dns, name: x.mess.systems}
+  # Public DNS serves production only; internal zones never appear in public DNS.
+  - {kind: public-dns, name: docs.tst.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: status.dev.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: api.sbx.model-access.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: app.stg.model-access.x.mess.systems, invalid: true}
+  - {kind: public-dns, name: svc.mess.systems, invalid: true}
+  - {kind: public-dns, name: mgmt.mess.systems, invalid: true}
+  - {kind: public-dns, name: sso.iam.shared.svc.mess.systems, invalid: true}
+  - {kind: public-dns, name: dc1-shared-data-postgres-prd-01.mgmt.mess.systems, invalid: true}
+  - {kind: internal-dns, name: completion.serving.model-access.stg.svc.mess.systems}
   - {kind: public-dns, name: www.x.mess.systems}
   - {kind: public-dns, name: api.x.mess.systems}
   - {kind: public-dns, name: status.x.mess.systems}
   - {kind: public-dns, name: docs.x.mess.systems}
-  - {kind: public-dns, name: auth.stg.x.mess.systems}
+  - {kind: public-dns, name: auth.stg.x.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.tst.x.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.dev.x.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.sbx.x.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.stage.x.mess.systems, invalid: true}
   - {kind: public-dns, name: api.test.x.mess.systems, invalid: true}
-  - {kind: public-dns, name: docs.stg.x.mess.systems}
+  - {kind: public-dns, name: docs.stg.x.mess.systems, invalid: true}
   - {kind: public-dns, name: model-access.x.mess.systems}
   - {kind: public-dns, name: api.model-access.x.mess.systems}
-  - {kind: public-dns, name: api.stg.model-access.x.mess.systems}
+  - {kind: public-dns, name: api.stg.model-access.x.mess.systems, invalid: true}
   - {kind: public-dns, name: app.shopfront.x.mess.systems}
   - {kind: public-dns, name: docs.model-access.x.mess.systems, invalid: true}
   - {kind: public-dns, name: status.model-access.x.mess.systems, invalid: true}

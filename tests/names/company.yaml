@@ -1,7 +1,11 @@
 # Company decisions and independent negative examples.
 cases:
   - {kind: public-dns, name: vpn.mess.systems}
-  - {kind: public-dns, name: work.mess.systems}
+  - {kind: public-dns, name: work.mess.systems, invalid: true}
+  - {kind: internal-dns, name: intranet.collab.corp.svc.mess.systems}
+  - {kind: internal-dns, name: demo.gov.ext.svc.mess.systems}
+  - {kind: public-dns, name: demo.apps.mess.systems, invalid: true}
+  - {kind: exception-name, name: work.mess.systems, invalid: true}
   - {kind: public-dns, name: auth.mess.systems}
   - {kind: public-dns, name: service-desk.mess.systems, invalid: true}
   - {kind: public-dns, name: go.mess.systems, invalid: true}
@@ -9,7 +13,7 @@ cases:
   - {kind: public-dns, name: service-desk.apps.mess.systems, invalid: true}
   - {kind: public-dns, name: api.stage.x.mess.systems, invalid: true}
   - {kind: public-dns, name: api.test.x.mess.systems, invalid: true}
-  - {kind: public-dns, name: api.tst.x.mess.systems}
+  - {kind: public-dns, name: api.tst.x.mess.systems, invalid: true}
   - {kind: public-dns, name: api.stage.linked-workspace.x.mess.systems, invalid: true}
   - {kind: public-dns, name: api.test.linked-workspace.x.mess.systems, invalid: true}
   - {kind: public-dns, name: www.linked-workspace.x.mess.systems, invalid: true}
@@ -52,7 +56,7 @@ cases:
   - {kind: go-link, name: https://go.svc.mess.systems/unknown, invalid: true}
   - {kind: go-link, name: https://go.svc.mess.systems/../help, invalid: true}
   - {kind: public-dns, name: app.model-access.x.mess.systems}
-  - {kind: public-dns, name: api.tst.model-access.x.mess.systems}
+  - {kind: public-dns, name: api.tst.model-access.x.mess.systems, invalid: true}
   - {kind: exception-name, name: vpn.mess.systems}
   - {kind: exception-name, name: okta.mess.systems, invalid: true}
   - {kind: exception-name, name: login-keycloak.mess.systems, invalid: true}

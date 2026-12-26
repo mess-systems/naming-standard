@@ -1,6 +1,6 @@
 [English](../../01-naming-conventions.md) | [Русский](../ru/01-naming-conventions.md) | **简体中文**
 
-> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `9a6282b`（含链接编辑修订）。英文文本为规范性文本：如有任何不一致，以英文版本为准。
+> **译文说明。** 本文为标准 v2.7 版本的译文，源提交 `a0be1b9`。英文文本为规范性文本：如有任何不一致，以英文版本为准。
 
 # mess.systems 命名规范（v2）
 
@@ -71,12 +71,18 @@
 <service>[-<component>].<domain>.[<cell>.]<product>.<env>.svc.mess.systems   # 07
 ```
 
-- `svc.mess.systems` 是内部区域（水平分割 DNS (split-horizon)、内部 CA + ACME），不对外公开委派。这里的 `svc` 表示“服务区域”，与 Kubernetes 的 `*.svc.cluster.local` 无关——后缀不同，解析器也不同。
+- `svc.mess.systems` 是内部区域（水平分割 DNS (split-horizon)、内部 CA + ACME）。这里的 `svc` 表示“服务区域”，与 Kubernetes 的 `*.svc.cluster.local` 无关——后缀不同，解析器也不同。
 - 最左侧标签是**能力 (capability)**，而不是产品（用 `git`，不用 `gitea`）。产品属于资产清单信息，不属于名称的一部分。
 - 生产环境省略环境。其他所有地方（主机、schema、机密）都写出 `prd`。
 - 产品轮廓在内部 DNS 中同样写出 `prd`；见 [07 环境与 DNS](07-deployment-and-tenants.md)。这种不对称是有意的：企业名称保持简短，产品名称在任何环境中都以同样方式解析。
 - 一个实例恰好对应一个规范 FQDN。别名是重定向，不是名称。
 - **标签绝不作为授权依据。** 可达性和权限来自网状网络组、IdP 组和机密管理器策略（见[身份规范](04-identity-conventions.md)）。同一实例的两个使用方使用相同的名称和不同的组。
+
+水平分割 DNS（split-horizon）：
+
+- 公共 DNS 对 `svc.mess.systems`、`mgmt.mess.systems` 及其下的所有名称返回 `NXDOMAIN`。公共区域中没有这些名称的 `NS`、`A`、`AAAA` 或通配符记录，也没有任何公共 `NS` 委派指向它们。
+- 在网络内部，`svc.mess.systems` 和 `mgmt.mess.systems` 是两个区域，均不再划分为进一步委派的子区域。
+- `svc.mess.systems` 和 `mgmt.mess.systems` 下名称的证书只能由内部 CA 签发。绝不要通过公共 ACME 签发：公共 CA 会把每张证书记入[证书透明度日志](https://www.rfc-editor.org/rfc/rfc9162)，内部名称因此会被公开。
 
 `catalog/go.yaml` 中唯一的内网精确例外为 HTTPS 入口 `go.svc.mess.systems`。服务规范名为 `go.collab.corp.svc.mess.systems`（能力 `go`，域 `collab`）。不得据此缩短其他名称。见 [04 §4.3](04-identity-conventions.md)。
 
@@ -85,31 +91,31 @@
 ```
 www.mess.systems                              # brand
 auth.mess.systems                             # customer sign-in
-auth.stg.x.mess.systems                       # closed pilot only
-<capability>.apps.mess.systems                # ext partner/demo portals
 x.mess.systems                                # showcase
-<platform-surface>[.<env>].x.mess.systems     # www | api | docs | status
+<platform-surface>.x.mess.systems             # www | api | docs | status
 <product>.x.mess.systems                      # product apex
-<surface>[.<env>].<product>.x.mess.systems    # www | app | api | docs | status
-<surface>[.<env>].<registered-domain>         # independent product domain
+<surface>.<product>.x.mess.systems            # www | app | api | docs | status
+<surface>.<registered-domain>                 # independent product domain
 ```
 
-- `apps` 用于登记的外部门户，`x` 用于展示平台。X 下的 `www` 提供展示页，`api` 提供目录接口，`docs` 和 `status` 为共享入口。保留 [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) 中的 `auth`，另保留 `account`。两者均不在 X 下发布生产主机。客户的唯一生产签发者是 `https://auth.mess.systems`。
+- `x` 用于展示平台。`ext` 平面的合作伙伴门户和演示门户没有公共名称，按语法 A 命名，例如 `demo.gov.ext.svc.mess.systems`。X 下的 `www` 提供展示页，`api` 提供目录接口，`docs` 和 `status` 为共享入口。保留 [ADR-002](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-002-name-and-platform-x.md) 中的 `auth`，另保留 `account`。两者均不在 X 下发布生产主机。客户的唯一生产签发者是 `https://auth.mess.systems`。
 - 实施 [ADR-004](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-004-contours-and-publishing.md) 时使用下列员工入口，每个公共主机单独签发证书。[ADR-020](https://github.com/mess-systems/linked-workspace/blob/main/docs/adr/ADR-020-public-demo-on-cloudflare.md) 的演示提案不授予 DNS 例外。
 - 每个产品拥有自己的 API。产品域名顶点提供主界面。仅使用 `catalog/products.yaml` 中登记的 `public_domain`，在 X 和独立注册域名之间二选一。X 上的产品代码不得使用界面名称、能力代码、环境代码及其别名、`apps` 或 `x`。
-- 生产环境省略环境标签。其他环境只用短代码。名称不得包含平面、内部域、供应商、业务方向、项目或客群。即使在连字符分词或例外中也禁止 `b2c`、`b2b`、`b2g`、`gov` 和供应商名称。词表及允许的门户见 `catalog/public-dns.yaml`。每个产品只发布已登记的界面。
+- 公共 DNS 只提供生产环境。公共名称中不出现环境代码。非生产环境没有公共名称，只能通过 `svc.mess.systems` 下的内部名称访问（[环境与 DNS](07-deployment-and-tenants.md#3-环境与-dns)）。名称不得包含平面、内部域、供应商、业务方向、项目或客群。即使在连字符分词或例外中也禁止 `b2c`、`b2b`、`b2g`、`gov` 和供应商名称。词表见 `catalog/public-dns.yaml`。每个产品只发布已登记的界面。
 - 登录主机名不得包含产品代码或客群。独立部署在自己的域名下使用 `auth`。参见[部署与租户](07-deployment-and-tenants.md)。
-- 仅 `catalog/dns-exceptions.yaml` 中两个确切名称可作为公共格式的例外。员工连接前需要访问 `vpn.mess.systems` 和 `work.mess.systems`。记录内部规范名称、原因、负责组和复查日期。禁止为缩短链接而将内部工具发布在品牌域名下。
+- 公共 DNS 中只允许以下名称：
+  - `x.mess.systems` 下的产品名称，仅限生产环境，包括展示平台 `x.mess.systems` 及其界面；
+  - 品牌网站 `www.mess.systems`；
+  - 邮件记录：`catalog/mail.yaml` 中各发送流的 `MX`、SPF、DKIM 和 DMARC，以及子域 `mail.mess.systems` 和 `updates.mess.systems` 及其退信域（[邮件与支持](08-operations-objects.md#61-邮件与支持)）；
+  - 网络接入服务：`auth.mess.systems` 和 `catalog/dns-exceptions.yaml` 中的确切名称。
+
+  其他任何名称，包括 `svc.mess.systems` 和 `mgmt.mess.systems` 下的所有名称，都不进入公共 DNS。
+- 仅 `catalog/dns-exceptions.yaml` 中的确切名称 `vpn.mess.systems` 可作为公共格式的例外。员工连接前需要访问 `vpn.mess.systems`。员工磁贴门户仅在内部可用，地址为 `intranet.collab.corp.svc.mess.systems`（能力 `intranet`，域 `collab`），仅在连接私有网络后才能打开（[网状网络 DNS](04-identity-conventions.md#43-网状网络-dns)）。记录内部规范名称、原因、负责组和复查日期。禁止为缩短链接而将内部工具发布在品牌域名下。
 
 ```yaml
 - name: vpn.mess.systems
   canonical: mesh.net.shared.svc.mess.systems
   reason: enrol a managed device before connecting
-  owner: role-platform-engineers
-  review: 2027-10-31
-- name: work.mess.systems
-  canonical: sso.iam.shared.svc.mess.systems
-  reason: authenticate staff before connecting and launch authorised applications
   owner: role-platform-engineers
   review: 2027-10-31
 ```
@@ -309,6 +315,9 @@ x.mess.systems                                # showcase
 | 名称中含有所有者、范围或环境的限定，或用 `--` 作为限定分隔符 | [连字符解析规则](#11-连字符解析规则) |
 | 基础设施即代码仓库名称中含有工具或站点（`ansible-roles`、`infra-onprem`） | [对象形式](#5-对象形式) |
 | 一个基础设施即代码仓库中有两个域 | [对象形式](#5-对象形式) |
+| 公共名称中出现环境代码，或非生产环境的任何公共名称 | [语法 B：公共](#32-语法-b公共) |
+| 为 `svc.mess.systems`、`mgmt.mess.systems` 或其下名称设置的公共记录或委派 | [语法 A：内部](#31-语法-a内部) |
+| 为内部名称签发的公共 ACME 证书 | [语法 A：内部](#31-语法-a内部) |
 | 未登记例外的语法 B 之外的公共 Web 主机 | [语法 B：公共](#32-语法-b公共) |
 | 品牌的第三个公共子区域 | [语法 B：公共](#32-语法-b公共) |
 | 不在 `catalog/sites.yaml` 中的站点代码，或含有城市、地址或提供商的站点代码 | [环境与站点](#44-环境与站点) |
@@ -323,7 +332,7 @@ x.mess.systems                                # showcase
 | corp / ai / gateway / agentgateway / stg | `gateway.ai.corp.stg.svc.mess.systems` | `corp-ai-agentgateway` | `dc1-corp-ai-agentgateway-stg-01` |
 | platform / data / docstore / MongoDB / prd | `docstore.data.platform.svc.mess.systems` | `platform-data-mongodb` | `dc1-platform-data-mongodb-prd-01..03` |
 | shared / net / mesh / NetBird / prd | `mesh.net.shared.svc.mess.systems` | `shared-net-netbird` | `dc1-shared-net-netbird-prd-01` |
-| ext / demo portal | `demo.apps.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
+| ext / demo portal | `demo.gov.ext.svc.mess.systems` | `ext-gov-demo-portal` | `cld-ext-gov-portal-prd-01` |
 | shopfront (product) / app | `app.shopfront.x.mess.systems` | `shopfront-api` | `cld-shopfront-api-prd-01` |
 
 网状网络协调器还有一个公共专用名称 `vpn.mess.systems`，登记在 `catalog/dns-exceptions.yaml` 中（[语法 B：公共](#32-语法-b公共)）。

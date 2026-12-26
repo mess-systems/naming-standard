@@ -43,10 +43,10 @@ cases:
   - {kind: internal-dns, name: delivery.adlc.eng.svc.mess.systems}
   - {kind: internal-dns, name: netbird.net.shared.svc.mess.systems.example, invalid: true}
   - {kind: public-dns, name: www.mess.systems}
-  - {kind: public-dns, name: demo.apps.mess.systems}
+  - {kind: public-dns, name: demo.apps.mess.systems, invalid: true}
   - {kind: public-dns, name: linked-workspace.x.mess.systems}
   - {kind: public-dns, name: app.linked-workspace.x.mess.systems}
-  - {kind: public-dns, name: api.stg.linked-workspace.x.mess.systems}
+  - {kind: public-dns, name: api.stg.linked-workspace.x.mess.systems, invalid: true}
   - {kind: public-dns, name: sso.mess.systems, invalid: true}
   - {kind: public-dns, name: arch-internal.x.mess.systems, invalid: true}
   - {kind: public-dns, name: llm.mess.systems, invalid: true}

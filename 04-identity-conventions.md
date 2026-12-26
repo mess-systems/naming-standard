@@ -136,16 +136,16 @@ Addresses, subnets and VLAN numbers never go into a mesh name; they live in the 
 | Nameserver group | the zone with dots replaced by hyphens, then the site | `svc-mess-systems-dc1` |
 | Match domain | route the private suffix to internal resolvers | `svc.mess.systems` |
 
-Staff start at `https://work.mess.systems`. Show authorised tiles for the service desk, wiki and mail. The sign-in page must work before `vpn.mess.systems` connects. Keep `sso.iam.shared.svc.mess.systems` and `mesh.net.shared.svc.mess.systems` private.
+Staff connect through `vpn.mess.systems`, then start at `https://intranet.collab.corp.svc.mess.systems`, the employee tiles portal. Show authorised tiles for the service desk, wiki and mail. The portal is reachable only inside the private network. Keep `sso.iam.shared.svc.mess.systems` and `mesh.net.shared.svc.mess.systems` private.
 
-The tiles are the primary route. Test both bootstrap hosts before connecting. Use [NetBird Match Domains](https://docs.netbird.io/manage/dns) on supported clients. On mobile verify VPN DNS separately. Resolve and access the short-link host only through NetBird. With the tunnel down, verify that the public resolver gives no address and cached addresses cannot connect. Never use `go.mess.systems`.
+The tiles are the primary route. Test `vpn.mess.systems` before connecting and the tiles portal after connecting. Use [NetBird Match Domains](https://docs.netbird.io/manage/dns) on supported clients. On mobile verify VPN DNS separately. Resolve and access the short-link host only through NetBird. With the tunnel down, verify that the public resolver gives no address and cached addresses cannot connect. Never use `go.mess.systems`.
 
 #### 4.3.1 Staff links
 
 Use `https://go.svc.mess.systems/<word>`. The private CNAME points to `go.collab.corp.svc.mess.systems`. Keep the entry name in the browser and certificate. Serve HTTPS only.
 
 - **Selected certificate** — use the internal CA with automated ACME renewal and SAN `go.svc.mess.systems`. Distribute trust to managed devices and browsers and test renewal. This keeps the name out of public logs.
-- **Alternative** — public [ACME DNS-01](https://letsencrypt.org/docs/challenge-types/) needs only a public challenge TXT record and no public service address. Restrict DNS permissions to the challenge. Public [Certificate Transparency](https://letsencrypt.org/docs/ct-logs/) logs expose the name.
+- Never issue this certificate through public ACME: [Certificate Transparency](https://www.rfc-editor.org/rfc/rfc9162) logs would publish the internal name ([grammar A](01-naming-conventions.md#31-grammar-a-internal)).
 
 The owning group registers a direct HTTPS destination in `catalog/go.yaml`. Use 1–32 lowercase ASCII letters, digits or single internal hyphens, starting with a letter. Reserve trailing `+` for inspection. Require reviewed Git history for every creation, edit and removal, recording author, date, group, reason and old/new destination. Reject links without an owner or change log.
 

@@ -97,7 +97,6 @@ PLATFORM_SURFACES = set(dns["platform"])
 PRODUCT_SURFACES = {"www", "app", "api", "docs", "status"}
 VENDORS = set(dns["vendor_words"])
 SEGMENTS = {"b2c", "b2b", "b2g", "gov"}
-DNS_ENVS = {code for code, env in envs.items() if env["class"] != "prd" and "product" in env["contours"]}
 ALIASES = {env["reserved_alias"] for env in envs.values() if "reserved_alias" in env}
 RESERVED_PRODUCTS = (PLATFORM_SURFACES | PRODUCT_SURFACES | set(dns["reserved"]) | CAPABILITIES
                      | ENVS | ALIASES | PLANES | {"apps", "x", "svc", "prod", "local", "cluster"})
@@ -114,7 +113,6 @@ def product_code(code):
 
 BOOTSTRAP = {
     "vpn.mess.systems": "mesh.net.shared.svc.mess.systems",
-    "work.mess.systems": "sso.iam.shared.svc.mess.systems",
 }
 
 
@@ -133,20 +131,17 @@ def public_dns(name, register=True, entries=exceptions):
         return False
     if register and exception_name(name) and any(e.get("name") == name and e.get("canonical") == BOOTSTRAP[name] for e in entries):
         return True
-    if rest in (["www"], ["auth"], ["x"], ["auth", "stg", "x"]):
+    if rest in (["www"], ["auth"], ["x"]):
         return True
-    if len(rest) == 2 and rest[1] == "apps":
-        return rest[0] in dns["portals"] and rest[0] in CAPABILITIES
     if not 2 <= len(rest) <= 4 or rest[-1] != "x":
         return False
-    if rest[0] in PLATFORM_SURFACES and (len(rest) == 2 or len(rest) == 3 and rest[1] in DNS_ENVS):
+    if rest[0] in PLATFORM_SURFACES and len(rest) == 2:
         return True
     product, left = rest[-2], rest[:-2]
     entry = products.get(product, {})
     if not product_code(product) or entry.get("public_domain") != f"{product}.x.mess.systems":
         return False
-    return not left or (left[0] in PRODUCT_SURFACES and left[0] in entry["surfaces"]
-                        and (len(left) == 1 or left[1] in DNS_ENVS))
+    return not left or (left[0] in PRODUCT_SURFACES and left[0] in entry["surfaces"] and len(left) == 1)
 
 
 def mailbox(name):
